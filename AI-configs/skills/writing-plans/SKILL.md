@@ -461,6 +461,9 @@ Everything else is prose or a pointer to a repo pattern.
 
 - Point at one existing test file as the pattern
 - List cases as bullets under `**Cases:**`: input and expected behavior
+- Each case names the behavior that regresses without it. Never plan a case a
+  type checker or linter already decides, a tautological test assertion, or an
+  assertion on internal structure a behavior-preserving refactor changes
 - Name the fixture or helper to reuse when one exists
 - Stub every produced signature before the red run, so collection succeeds
 - A red run states what must fail and that collection must succeed
@@ -746,8 +749,9 @@ After writing, check and fix inline:
 3. **Assumptions:** no forbidden assertion shape remains; every open fact was
    asked or is a `**Constraint:**` with a fallback
 4. **Scope and reuse:** nothing unrequested or already in the repo; every case
-   reachable through a supported flow or a real trust boundary; destructive
-   operations match source requirements
+   reachable through a supported flow or a real trust boundary and named by the
+   behavior that regresses without it; destructive operations match source
+   requirements
 5. **Tasks:** no overlapping `**Files:**` and `**Changes:**` sets; no
    deliverable-free task; no code outside `### Write as code`; each task ends
    with one gate; one final-verification checkpoint after all tasks

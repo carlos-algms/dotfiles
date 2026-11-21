@@ -28,34 +28,44 @@ techniques as detectors, not as a rewriting exercise:
 ## Checks
 
 1. **Cannot fail**: show that a relevant regression would go undetected. Look
-   for assertions on setup or private details, snapshots that miss logic, or
-   swallowed failures. Mock assertions can protect required interactions
-2. **Deletion test**: before proposing deletion, show that the case adds no
+   for tautological assertions that restate the setup, snapshots that miss
+   logic, or swallowed failures. Mock assertions can protect required
+   interactions
+2. **Pre-decided claims**: an assertion whose truth a type checker or linter
+   already decides protects nothing. Examples: a type, an import path, a value
+   the test itself constructs. A value the boundary parses is not pre-decided:
+   type it however you like, the input can still be null. The test adds runtime
+   and a file an agent must read
+3. **Deletion test**: before proposing deletion, show that the case adds no
    protection over the retained tests. Surviving one change does not prove the
    case protects nothing
-3. **Overlaps**: several tests in the same equivalence class, or several tests
+4. **Overlaps**: several tests in the same equivalence class, or several tests
    that fail and pass together for every plausible change. Name the one to keep
-4. **Gaps**: an equivalence class, decision-table row, error path, or boundary
+5. **Gaps**: an equivalence class, decision-table row, error path, or boundary
    with no test, where the code can realistically take it
-5. **Implementation coupling**: assertions on private calls, call counts, DOM
-   internals, or exact error text a refactor breaks for no behavior reason
-6. **Setup duplication**: the same inline setup, mock wiring, or fixture body
-   repeated across tests, where one helper or builder replaces it
-7. **Fixtures that hide the behavior**: shared setup that makes the test pass
-   for reasons the test does not state, or a mock that replaces the thing under
-   test
-8. **Redundant cases**: cases in the same equivalence class that no plausible
+6. **Implementation coupling**: assertions on private calls, call counts, exact
+   call order, class names, or exact error text a refactor breaks for no
+   behavior reason
+7. **Setup duplication**: the same inline setup, mock wiring, or fixture body
+   repeated across tests, where one helper or builder replaces it. Also shared
+   setup that makes the test pass for reasons the test does not state
+8. **Mocks that do not match reality**: stub shapes, arguments, defaults, or
+   error modes the real boundary never produces, a mock that replaces the thing
+   under test, or a stub that returns the value the code under test should
+   produce
+9. **Redundant cases**: cases in the same equivalence class that no plausible
    change would separate, or cases differing only in irrelevant input. Case
    count and file length alone are never findings
-9. **Stale coverage**: tests asserting behavior the change removed, or left
-   passing only because the assertion is too weak
+10. **Stale coverage**: tests asserting behavior the change removed, or left
+    passing only because the assertion is too weak
 
 ## Output
 
 Each finding names the concrete merge, keep, or drop:
 
 - overlap: keep `<test a>`, the others add no class
-- delete: `<test b>` passes with the code removed
+- delete `<test b>`, reason `tautological | pre-decided | mock mismatch`
+- repair `<test c>`: tighten its mock or assertion to the behavior it protects
 - gap: add a case for `<class>` at `<path:line>`
 - bloat: cases `<a>`, `<b>`, `<c>` collapse into one table-driven test
 

@@ -44,9 +44,10 @@ the target, you read yourself.
 Use `Other lenses` before searching or evaluating evidence. Skip the checks and
 reads needed only for a peer's assignment:
 
-- `test-quality` owns coverage and assertion quality when present. Correctness
-  may use tests as evidence of a behavior or consumer contract, but does not
-  audit test quality or coverage in parallel
+- `test-quality` owns coverage and assertion quality when present, including the
+  delete call on tests that cannot fail. Correctness may use tests as evidence
+  of a behavior or consumer contract, but does not audit test quality or
+  coverage in parallel
 - `module-boundaries` owns code placement, isolation, and cuts when present.
   Zoom-out owns removal, reuse, and duplication, not moving responsibilities
 - `design` owns system-level trust, resilience, capacity, and rollout.

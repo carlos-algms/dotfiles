@@ -243,6 +243,15 @@ alwaysApply: true
 - Right failure reason: make minimum code change
 - Never patch assertions to dodge setup failures
 - Green: run focused test, then relevant full suite
+- Never write a test that cannot fail: a tautological assertion, or one whose
+  only claim a type checker or linter already decides for a value the test
+  itself constructs
+- Never assert internal structure a behavior-preserving refactor changes: call
+  order, call counts, class names, private calls, exact error text
+- Never keep a mock whose shape, arguments, or error modes the real boundary
+  never produces: repair the mock first
+- Remove such a test or assertion from the work in hand; report a pre-existing
+  one and ask before removing it
 - No test infra: ask before adding
 
 ## Verification and output

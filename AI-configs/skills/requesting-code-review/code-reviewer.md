@@ -179,14 +179,22 @@ sibling, cite the covering assertion or mark `UNCOVERED`. Tests must exercise
 behavior rather than only mocks.
 
 For each new test, name the production change that would make it fail. Flag a
-test with none, a mock that discards the arguments of the boundary under test,
-and a stub that returns the default the code under test should produce.
+test with none, and a stub that returns the default the code under test should
+produce.
+
+Flag as a test that protects nothing: a tautological assertion that restates its
+setup, an assertion whose only claim a type checker or linter already decides,
+and a mock that discards the arguments of the boundary under test, or whose
+shape or error modes the real boundary never produces. Flag as coupling: an
+assertion on call order, call counts, class names, private calls, or exact error
+text that a behavior-preserving refactor changes. Report the required repair or
+deletion, not a gap to fill.
 
 ## Calibration
 
 - **Critical** - wrong behavior, broken functionality, data loss, or security
-- **Important** - likely defect, missing behavior, unsafe design, or meaningful
-  coverage gap
+- **Important** - likely defect, missing behavior, unsafe design, meaningful
+  coverage gap, or a test that protects nothing
 
 Use the lower severity when uncertain. Ignore non-blocking advisory issues.
 Report only claims supported by code, requirements, or a narrow test.

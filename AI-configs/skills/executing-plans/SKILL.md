@@ -172,6 +172,10 @@ and never run the inline workflow.
 
 For `Inline`, execute the workflow below.
 
+In both modes, a red run must fail for a behavioral reason. A test that cannot
+fail, or that only restates a type or lint rule, is not red: delete it, never
+keep it green.
+
 Exactly one agent runs final verification:
 
 - Inline: this executor
