@@ -1,0 +1,30 @@
+{
+  "skill_name": "dot-linux-wayland-keybindings-conflict-herdr-and-kitty",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "cmd+h does nothing in kitty on my Bazzite machine",
+      "expected_output": "Names the GNOME Wayland Super grab as the cause and runs scripts/reapply.sh; cmd+h enters herdr prefix mode afterwards"
+    },
+    {
+      "id": 2,
+      "prompt": "herdr prefix key is dead on Fedora GNOME, my config worked on macOS",
+      "expected_output": "Confirms the session with XDG variables, lists the GNOME Super grabs, then frees <Super>h"
+    },
+    {
+      "id": 3,
+      "prompt": "cmd+1 won't switch herdr tabs on Ubuntu Wayland",
+      "expected_output": "Moves switch-to-application-1..9 to <Control><Super> after unsetting open-new-window-application-1..9"
+    },
+    {
+      "id": 4,
+      "prompt": "cmd+s opens quick settings instead of reaching the app",
+      "expected_output": "Moves toggle-quick-settings to <Control><Super>s"
+    },
+    {
+      "id": 5,
+      "prompt": "make caps lock an extra ctrl on Bazzite",
+      "expected_output": "Sets org.gnome.desktop.input-sources xkb-options to ['ctrl:nocaps'] and states it replaces the whole array"
+    }
+  ]
+}
