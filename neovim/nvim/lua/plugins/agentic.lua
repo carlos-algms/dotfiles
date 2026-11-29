@@ -159,8 +159,11 @@ local M = {
     },
 }
 
-if not vim.g.is_ssh then
-    M.dir = vim.uv.os_homedir() .. "/projects/agentic.nvim"
+local repo_clone = vim.fs.joinpath(vim.uv.os_homedir(), "projects/agentic.nvim")
+local clone_stat = vim.uv.fs_stat(repo_clone)
+
+if not vim.g.is_ssh and clone_stat and clone_stat.type == "directory" then
+    M.dir = repo_clone
     M.dev = true
     M.name = "agentic.nvim"
 end
