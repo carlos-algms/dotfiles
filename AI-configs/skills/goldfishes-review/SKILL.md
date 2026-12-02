@@ -27,7 +27,8 @@ Their value is fresh eyes, so they get the target, never your reasoning.
 - Only exception: the target includes this skill's files, or the user asks to
   edit this skill. Even then, read lens files only after every worker has
   returned, and still spawn with the path only
-- No report files unless the user asks for one. Everything goes in chat
+- No report files unless the user asks for one or accepts the §7 Crit offer.
+  Everything else goes in chat
 
 ## 1. Resolve the target
 
@@ -207,10 +208,22 @@ Workers lack context and are often wrong. For each finding:
 5. Rejected: the finding and the contradicting evidence, one line each
 6. Unverified: claims neither the worker nor you could verify, with what would
    settle them
-7. Remaining, by severity: confirmed Blocker and Major not fixed, each with its
-   reason (not editable here, report only), then Nit
-8. Validation result, when fixes ran
+7. Remaining: confirmed Blocker and Major not fixed, each with its reason (not
+   editable here, report only)
+8. Nits: a numbered list of every confirmed Nit. Never omit, merge, or summarize
+   them, and never skip this item. Each item:
+   `<n>. <location>: <finding>. Fix: <what the fix needs, one line>`. Write
+   `Nits: none` when there are none
+9. Validation result, when fixes ran
 
-End by asking which needs-decision options to apply, with the ask-question tool
-when there is one, then apply the chosen ones under §6. When the lens gate was
-skipped, list them and stop.
+End by asking, with the ask-question tool when there is one:
+
+- which needs-decision options to apply. Apply the chosen ones under §6
+- when Nits exist, whether to open them in Crit. On yes, write
+  `goldfishes-nits.md` to the directory from §1.2, one section per Nit with its
+  chat number, the finding, the evidence, and a code snippet of the proposed fix
+  or a longer explanation. Then load the `crit` skill and run it on that file
+
+When the lens gate was skipped, list the needs-decision options and stop. Still
+offer Crit for Nits, unless a subagent or an automated routine invoked this
+skill or the session is non-interactive.
