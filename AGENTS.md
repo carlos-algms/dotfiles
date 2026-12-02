@@ -33,7 +33,7 @@ before proposing, editing, staging, or committing any path it covers:
   Covers `AI-configs/` and these home paths, which are or contain links into
   this repo:
   - `~/.claude/`, `~/.claude-personal/`
-  - `~/.codex/`, `~/.gemini/`, `~/.cursor/rules/`, `~/.pi/agent/`
+  - `~/.codex/`, `~/.gemini/`, `~/.cursor/`, `~/.pi/agent/`
   - `~/.config/opencode/`, `~/.agents/skills/` (whole-dir links)
   - `~/.config/crush/crush.json`, `~/.opencodereview/rule.json`
 - `AI-configs/google-elephant-goldfish/AGENTS.md` - vendored EGM port (Google's
@@ -65,6 +65,9 @@ High-risk rules from nested files. Full rules live in the linked file.
   with a regular file. See `AI-configs/AGENTS.md`
 - `AI-configs/skills/agent-browser/` is a vendored copy with local edits. Never
   refresh it without the procedure in `AI-configs/AGENTS.md`
+- `herdr integration install <agent>` re-adds an absolute-path hook entry next
+  to the tracked `$HOME` one. Delete the absolute-path entry. See
+  `AI-configs/AGENTS.md`
 
 Found a gotcha, broken link, outdated rule, or nested rule you missed? State it
 once in the closing message and ask `Promote X to root Tripwires? (y/n)`.

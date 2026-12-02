@@ -128,6 +128,8 @@ removed; reusable workflows belong in skills.
 mkdir -p ~/.codex
 ln -s $(pwd)/AI-configs/base-ai-instructions.md ~/.codex/AGENTS.md
 ln -s $(pwd)/AI-configs/codex/config.toml ~/.codex/config.toml
+ln -s $(pwd)/AI-configs/codex/hooks.json ~/.codex/hooks.json
+ln -s $(pwd)/AI-configs/codex/herdr-agent-state.sh ~/.codex/herdr-agent-state.sh
 ```
 
 Back up and remove any existing `~/.codex/config.toml` before creating the
@@ -231,9 +233,27 @@ Cursor Agent reads `~/.agents/skills/` natively. It does not read a global
 mkdir -p ~/.cursor/rules
 ln -s $(pwd)/AI-configs/base-ai-instructions.md \
   ~/.cursor/rules/agents-md.mdc
+ln -s $(pwd)/AI-configs/cursor/hooks.json ~/.cursor/hooks.json
+ln -s $(pwd)/AI-configs/cursor/herdr-agent-state.sh ~/.cursor/herdr-agent-state.sh
 ```
 
 Repo-level rules still use `AGENTS.md`, `CLAUDE.md`, or `.cursor/rules/`.
+
+## Herdr integrations
+
+Herdr resumes agent sessions after a server restart or reboot through
+`herdr integration install <agent>` hooks. The hooks are tracked here, so a new
+machine needs only the links above, not the install:
+
+| Agent  | Hook script                          | Registered in                                           |
+| :----- | :----------------------------------- | :------------------------------------------------------ |
+| Claude | `claude/hooks/herdr-agent-state.sh`  | `claude-settings.json`, `claude-personal-settings.json` |
+| Codex  | `codex/herdr-agent-state.sh`         | `codex/hooks.json`                                      |
+| Cursor | `cursor/herdr-agent-state.sh`        | `cursor/hooks.json`                                     |
+| Pi     | `pi/extensions/herdr-agent-state.ts` | auto-loaded extension                                   |
+
+Verify with `herdr integration status`. Restart running agents afterwards: a
+hook reports the session only when the session starts.
 
 ## crush AI cli
 

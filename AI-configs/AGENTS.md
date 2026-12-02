@@ -26,7 +26,8 @@ in `AI-Config-README.md`; read it only when installing or relinking.
   (colon-separated) in the `env` of both `claude-settings.json` and
   `claude-personal-settings.json`. Check with `claude plugin validate <folder>`
   and `claude plugin test <folder>`
-- `codex/`, `pi/`, `opencode/`, `crush-ai/`, `opencodereview/` - per-CLI config
+- `codex/`, `cursor/`, `pi/`, `opencode/`, `crush-ai/`, `opencodereview/` -
+  per-CLI config
 - `COMPONENTS-sync.md` - how third-party skills, agents, and hooks are vendored
   into the top-level dirs
 
@@ -56,6 +57,24 @@ in `AI-Config-README.md`; read it only when installing or relinking.
   `trust_level` lines
 - The working tree is intentionally dirty when local trust tables are present
 - Codex creates `skills/.system/` for managed skills; it is gitignored
+
+## Herdr integration hooks
+
+- herdr-managed: `claude/hooks/herdr-agent-state.sh`,
+  `codex/herdr-agent-state.sh`, `codex/hooks.json`,
+  `cursor/herdr-agent-state.sh`, `cursor/hooks.json`, and the `SessionStart`
+  herdr entry in both Claude settings files. Setup and purpose:
+  `AI-Config-README.md` "Herdr integrations"
+- herdr writes through the links into this repo, so `herdr integration install`
+  and herdr updates change tracked files
+- LOCAL PATCH: herdr registers each hook with an absolute path
+  (`bash '/Users/<user>/...' session`). Every entry here uses
+  `bash "$HOME/..." session` instead, so it works on any machine
+- After `herdr integration install <agent>`, herdr adds its absolute-path entry
+  again next to the patched one. Delete the absolute-path entry and keep one
+  `$HOME` entry per file. For Claude, install once per config dir:
+  `herdr integration install claude`, then
+  `CLAUDE_CONFIG_DIR=~/.claude-personal herdr integration install claude`
 
 ## agent-browser skill
 
