@@ -9,6 +9,7 @@
   "permissions": {
     "allow": [
       "Bash(cat:*)",
+      "Bash(bat:*)",
       "Bash(cd:*)",
       "Bash(fd:*)",
       "Bash(find:*)",
