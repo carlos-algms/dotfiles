@@ -1,16 +1,15 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.8.0",
   "defaultProvider": "opencode-go",
   "defaultModel": "deepseek-v4.1-flash",
   "defaultThinkingLevel": "high",
-  "defaultTools": ["+codemode"],
+  "defaultTools": [
+    "+codemode"
+  ],
   "enabledModels": [
     "opencode-go/deepseek-v4.1-flash",
     "deepseek/deepseek-flash",
-    "opencode-go/longcat-2.5-free",
-    "opencode-go/beam-free",
-    "opencode-go/hy4-flash-free",
     "opencode-go/glm-5.3-flash",
     "openrouter/z-ai/glm-5.3",
     "opencode-go/glm-5.3"
@@ -26,26 +25,24 @@
   "packages": [
     {
       "source": "npm:pi-subagents",
-      "skills": ["-skills/council-mode/SKILL.md"],
+      "skills": [
+        "-skills/council-mode/SKILL.md"
+      ],
       "prompts": []
     },
-    "npm:@gotgenes/pi-anthropic-auth",
     "npm:@juicesharp/rpiv-todo",
     "../../projects/pi-ocz",
     "npm:@juicesharp/rpiv-ask-user-question"
   ],
   "hideThinkingBlock": false,
   "cacheWarming": "idle",
-  "showCacheMissNotices": true,
   "showHardwareCursor": true,
   "skills": [
     "-skills/multi-provider-web-search/SKILL.md",
     "-skills/defuddle/SKILL.md"
   ],
   "theme": "dark",
-  "warnings": {
-    "anthropicExtraUsage": true
-  },
+  "warnings": {},
   "subagents": {
     "defaultSubagentOnlyExtensions": [
       "~/.pi/agent/extensions/rate-limit-status/index.ts",
@@ -131,7 +128,12 @@
   },
   "deviceId": "5b3a5244-e6a7-473d-a284-1c958f72ff75",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.89.1",
-    "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.6.0"
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }

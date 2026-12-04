@@ -145,8 +145,14 @@ pnpm/npm install conflicts with the `@agentclientprotocol/*-acp` packages.
 
 ```bash
 curl -fsSL https://pi.dev/install.sh | sh
-pi install npm:@gotgenes/pi-anthropic-auth
 pnpm add -g pi-acp
+```
+
+Claude Pro/Max OAuth is optional. Only install the plugin when you have a Claude
+subscription:
+
+```bash
+pi install npm:@gotgenes/pi-anthropic-auth
 ```
 
 Symlink:
@@ -220,8 +226,9 @@ chmod 600 ~/.config/pi-web-search-extension/auth.json
 
 Set `WEB_SEARCH_AUTH_PATH` to use another location.
 
-Claude Pro/Max OAuth needs `@gotgenes/pi-anthropic-auth`. Log in with
-`/login anthropic`. API-key requests pass through unchanged.
+Claude Pro/Max OAuth is optional and needs the `@gotgenes/pi-anthropic-auth`
+package. Without the package, `/login anthropic` only works with an API key,
+and API-key requests pass through unchanged.
 
 ## Cursor Agent CLI
 
