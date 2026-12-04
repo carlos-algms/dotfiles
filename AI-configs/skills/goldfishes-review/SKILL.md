@@ -27,8 +27,9 @@ Their value is fresh eyes, so they get the target, never your reasoning.
 - Only exception: the target includes this skill's files, or the user asks to
   edit this skill. Even then, read lens files only after every worker has
   returned, and still spawn with the path only
-- No report files unless the user asks for one or accepts the §7 Crit offer.
-  Everything else goes in chat
+- No report files unless the user asks for one or accepts the §7 Crit offer,
+  except the `nits` and `decisions` files this skill writes. Everything else
+  goes in chat
 
 ## 1. Resolve the target
 
@@ -56,7 +57,13 @@ model names.
      need files at that ref as partial. Never use the working tree as a
      substitute
 2. Content that exists only in chat: write it to the session scratch directory,
-   or a new temp directory when the harness has none, and pass that path
+   or a new temp directory when the harness has none, and pass that path. Name
+   every file this review writes `goldfishes-<slug>-<kind>.md`, one path
+   segment: `<slug>` is the branch or PR number with `/` and whitespace replaced
+   by `-` and a leading `origin/` dropped, else the target file stem, else
+   `chat`; `<kind>` is `nits`, `decisions`, `target`, or `report`. When that
+   path exists, insert `-2`, `-3` after `<kind>`, and only for a new file: later
+   steps reuse the path this review already wrote
 3. Ask only when the target cannot be found
 
 ## 2. Shortlist lenses
@@ -72,10 +79,16 @@ model names.
 | `readability`        | Will readers understand the text as intended?                         |
 | `inventive-catalyst` | Can a concrete trade-off be avoided, and at what cost?                |
 
-Start with `correctness` for implemented code or instructions, and
-`plan-readiness` for proposed implementation steps. Add a lens only if its
-question can change what happens next. Test presence and file size are signals,
-not triggers. Give each lens only the relevant portion of a mixed target.
+Pick the lens set that fits the target, any number including all of them, and
+state the set you chose. A lens fits when its question in the table applies:
+implemented behavior (`correctness`), steps someone must execute
+(`plan-readiness`), boundaries, failure, and rollout (`design`), what to remove
+or reuse (`zoom-out`), behavior coverage in tests (`test-quality`), where code
+lives (`module-boundaries`), how the text reads (`readability`), an accepted
+trade-off (`inventive-catalyst`). Do not weigh how likely a finding is; the lens
+decides that. There is no worker cap: run every lens you chose, counting a split
+correctness as two. Size and file count pick the portion to give a lens, not
+whether to run it. Give each lens only the relevant portion of a mixed target.
 
 Correctness defaults to `Scope: both`. If changed contracts warrant a separate
 consumer investigation, replace `both` with exactly two workers: `change` and
@@ -84,10 +97,9 @@ one owner per traversal: plan-readiness for proposed changes, correctness for
 implemented changes. Never narrow that owner's search to files in the plan or
 diff to avoid overlap.
 
-Default cap: six workers, counting a split correctness as two. The cap does not
-limit lenses the user picks or names. If the user names lenses, run exactly
-those. A named `correctness` gets `Scope: both`. If a selected lens has no
-applicable target, mark it `not run: <reason>` instead of inventing work.
+If the user names lenses, run exactly those. A named `correctness` gets
+`Scope: both`. If a selected lens has no applicable target, mark it
+`not run: <reason>` instead of inventing work.
 
 ## 3. Lens gate
 
@@ -180,11 +192,14 @@ Workers lack context and are often wrong. For each finding:
    too: confirmed ones become findings
 2. Merge duplicates across workers. Keep the highest severity
 3. Classify: **confirmed**, **rejected** (evidence contradicts it), or **needs
-   decision** (the fix depends on intent or a trade-off the user owns).
-   `inventive-catalyst` findings are always needs decision: each fix trades one
-   cost for another
+   decision** (the fix depends on intent or a trade-off the user owns). Findings
+   an `inventive-catalyst` worker marked Major are always needs decision: each
+   fix trades one cost for another. Classify its Blockers and Nits like any
+   other lens's
 4. Re-grade severity with the scale in `reply-format.md` when the worker over-
    or under-rated it
+5. Write every confirmed Nit to the `nits` file from §1.2 as you confirm it, so
+   a compaction or a restart cannot lose the list
 
 ## 6. Fix
 
@@ -193,37 +208,71 @@ Workers lack context and are often wrong. For each finding:
      checkout, a checkout whose HEAD differs from the reviewed head, or a file
      outside the workspace
    - the user asked for a report only
-2. Do not fix Nits or needs-decision findings
+2. Do not fix Nits or needs-decision findings, except a Nit fix the user
+   approves inside a Crit round on the nits file: apply it, then validate under
+   item 3. Keep every confirmed Nit in the `nits` file from §5.5 until item 9 of
+   §7
 3. After fixes, run the validation the repository's instructions require
 4. When a Blocker was fixed, spawn one fresh worker of the lens that raised it,
    with the fix diff as its target. Re-run nothing else unless the user asks
 
 ## 7. Report in chat
 
+Send items 1-8 as one message. After the needs-decision fixes and their
+re-validation, send item 9 as the final message. Never print a Nit list or offer
+Crit before the last edit and its validation.
+
 1. Lenses run, partial (with what they did not read), and `not run`, in one line
-2. The `readability` paraphrase verbatim, proposed split maps, and full impact
+2. Nits: `<count>` confirmed, reported after the fixes in item 9. Write
+   `No nits found in this review.` when there are none
+3. The `readability` paraphrase verbatim, proposed split maps, and full impact
    maps from plan-readiness and correctness (`chain` or `both`)
-3. Fixed: severity, location, what changed, and the files touched
-4. Needs decision: the finding and the options
-5. Rejected: the finding and the contradicting evidence, one line each
-6. Unverified: claims neither the worker nor you could verify, with what would
+4. Fixed: severity, location, what changed, and the files touched. For a fix
+   taken from an `inventive-catalyst` finding, also the operational cost it adds
+   and how to revert it
+5. Needs decision: the finding and the options, resolved in Crit below
+6. Rejected: the finding and the contradicting evidence, one line each
+7. Unverified: claims neither the worker nor you could verify, with what would
    settle them
-7. Remaining: confirmed Blocker and Major not fixed, each with its reason (not
-   editable here, report only)
-8. Nits: a numbered list of every confirmed Nit. Never omit, merge, or summarize
-   them, and never skip this item. Each item:
-   `<n>. <location>: <finding>. Fix: <what the fix needs, one line>`. Write
-   `Nits: none` when there are none
-9. Validation result, when fixes ran
+8. Validation result, when fixes ran
+9. Final message, sent only after the last edit and its validation: what you
+   applied since items 1-8, then Remaining, then Nits
+   - Applied after your choices: severity, location, what changed, files
+     touched, the validation result, and any finding that appeared after items
+     1-8
+   - Remaining: confirmed Blocker and Major not fixed, each with its reason (not
+     editable here, report only)
+   - Nits: re-check the Nits in the `nits` file against the tree as it now
+     stands, rewrite the file to the open ones, then a numbered list of each,
+     correcting the item 2 count when a fix closed one. Never omit, merge, or
+     summarize them, and never skip this item. Each item:
+     `<n>. <location>: <finding>. Fix: <what the fix needs, one line>`. When
+     there are none, write `No nits found in this review.`
 
-End by asking, with the ask-question tool when there is one:
+Resolve needs-decision findings in Crit (the `/crit` review skill), never as a
+chat question:
 
-- which needs-decision options to apply. Apply the chosen ones under §6
-- when Nits exist, whether to open them in Crit. On yes, write
-  `goldfishes-nits.md` to the directory from §1.2, one section per Nit with its
-  chat number, the finding, the evidence, and a code snippet of the proposed fix
-  or a longer explanation. Then load the `crit` skill and run it on that file
+- write the `decisions` file from §1.2, one section per decision with the
+  finding, the evidence, and every option with its trade-off. Load the `crit`
+  skill and run it on that file, then apply the options the reviewer chose under
+  §6
+- send item 9 only after the last decision is applied and validated
+- only then, when Nits exist and no decision is pending, offer Crit for the nits
+  file. On yes, add the chat number, the evidence, and a code snippet of the
+  proposed fix or a longer explanation to each section of the `nits` file, then
+  load the `crit` skill and run it on that file
+- after every Crit round, rewrite that nits file to hold only the Nits still
+  open. Delete each section whose fix the user approved and you applied, so the
+  file never shows work already done. Keep the Nits the user declined, the ones
+  you could not apply, and the ones still undecided
+- never reopen Crit on a file with no action left in it. Say in chat that
+  nothing remains to review and stop
 
-When the lens gate was skipped, list the needs-decision options and stop. Still
-offer Crit for Nits, unless a subagent or an automated routine invoked this
-skill or the session is non-interactive.
+When the session has no `crit` skill, say so and put the decisions in chat
+instead, marked as needing an answer.
+
+When the lens gate was skipped and no later turn can follow, put Remaining and
+the Nits in that same final message after the needs-decision options, and skip
+the Crit runs. Otherwise still offer Crit for Nits after item 9, unless a
+subagent or an automated routine invoked this skill or the session is
+non-interactive.
