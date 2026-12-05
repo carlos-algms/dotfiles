@@ -1,0 +1,52 @@
+;; Home row mods with plain tap-hold.
+;;
+;; Every mod resolves only on timeout, so fast typing and key overlap never
+;; produce a false modifier, and same-hand chords such as d+f work.
+;;
+;; tap-repress handles double letters (add, ll): press-release-press within the
+;; window holds the tap action instead of firing the mod.
+;;
+;; process-unmapped-keys is required: only processed keys are queued while a
+;; tap-hold is undecided, which is what lets s+hjkl open the nav layer without
+;; eating the s in words like "should".
+
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+)
+
+(defvar
+  tap-repress 120
+  hold-time 170
+)
+
+(defsrc)
+
+(deflayermap (base)
+  ;; home row
+  a (tap-hold $tap-repress $hold-time a lalt)
+  s (tap-hold $tap-repress $hold-time s (layer-while-held nav))
+  d (tap-hold $tap-repress $hold-time d lmet)
+  f (tap-hold $tap-repress $hold-time f lsft)
+  j (tap-hold $tap-repress $hold-time j rsft)
+  k (tap-hold $tap-repress $hold-time k rmet)
+  l (tap-hold $tap-repress $hold-time l ralt)
+  ; (tap-hold $tap-repress $hold-time ; rctl)
+
+  ;; top row modifier pairs
+  w (tap-hold $tap-repress $hold-time w (multi lmet lalt))
+  e (tap-hold $tap-repress $hold-time e (multi lmet lsft))
+  i (tap-hold $tap-repress $hold-time i (multi lmet lsft))
+  o (tap-hold $tap-repress $hold-time o (multi lmet lalt))
+
+  caps lctl
+)
+
+;; Vim navigation, held from s. The queued hjkl press resolves against this
+;; layer once the hold timeout elapses.
+(deflayermap (nav)
+  h left
+  j down
+  k up
+  l right
+)

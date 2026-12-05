@@ -1,0 +1,17 @@
+[Unit]
+Description=Kanata keyboard remapper
+Documentation=https://github.com/jtroo/kanata
+After=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Environment=PATH=%h/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/usr/bin/sh -c 'until [ -w /dev/uinput ]; do sleep 0.1; done'
+ExecStart=/usr/bin/env kanata -c %h/.config/kanata/kanata.kbd --no-wait
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=30
+
+[Install]
+WantedBy=default.target

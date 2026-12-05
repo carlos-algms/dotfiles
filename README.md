@@ -105,6 +105,11 @@ Each major component has its own `install.sh`:
 
 # Herdr (not wired into bootstrap)
 ln -s $(pwd)/herdr/config.toml ~/.config/herdr/config.toml
+
+# Kanata keyboard remapper (not wired into bootstrap, optional)
+# Installs kanata via brew, symlinks the config, adds the user to the input
+# group on Linux, symlinks and enables the systemd user service.
+./kanata/setup.sh
 ```
 
 ---

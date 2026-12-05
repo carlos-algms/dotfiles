@@ -43,6 +43,8 @@ before proposing, editing, staging, or committing any path it covers:
 - `AI-configs/pi/AGENTS.md` - Pi config quirks, model search and pricing lookup
   via `shell/bin/llm-models`, promotional routing to revisit. Covers
   `AI-configs/pi/`
+- `kanata/AGENTS.md` - Kanata remapper: Fedora atomic `usermod` trap, and why
+  the config stays on plain `tap-hold`. Covers `kanata/` and `~/.config/kanata/`
 
 Keep this list current:
 
