@@ -30,7 +30,7 @@
   f (tap-hold $tap-repress $hold-time f lsft)
   j (tap-hold $tap-repress $hold-time j rsft)
   k (tap-hold $tap-repress $hold-time k rmet)
-  l (tap-hold $tap-repress $hold-time l ralt)
+  l (tap-hold $tap-repress $hold-time l lalt)
   ; (tap-hold $tap-repress $hold-time ; rctl)
 
   ;; top row modifier pairs
