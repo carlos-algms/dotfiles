@@ -21,17 +21,38 @@ export function bar(percent: number): string {
   return '█'.repeat(filled) + '░'.repeat(BAR_WIDTH - filled);
 }
 
-/** `<duration> @ <HH:MM>`; day-long windows (`7d`) prefix the weekday. */
-function formatReset(epochSeconds: number, label: string): string {
+/** How the reset moment reads after the duration. */
+export type WhenStyle = 'time' | 'weekday' | 'date';
+
+function formatWhen(date: Date, when: WhenStyle): string {
+  const time = date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  if (when === 'time') {
+    return time;
+  }
+  const prefix =
+    when === 'weekday'
+      ? date.toLocaleDateString('en-GB', { weekday: 'short' })
+      : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return `${prefix} ${time}`;
+}
+
+/** `[<duration> @] <when>`; day-long windows (`7d`) default to the weekday. */
+function formatReset(
+  epochSeconds: number,
+  when: WhenStyle,
+  countdown: boolean,
+): string {
+  const at = `@ ${formatWhen(new Date(epochSeconds * 1000), when)}`;
+  if (!countdown) {
+    return at;
+  }
   const minutes = Math.max(
     0,
     Math.round((epochSeconds * 1000 - Date.now()) / 60_000),
   );
-  const resetDate = new Date(epochSeconds * 1000);
-  const time = resetDate.toLocaleTimeString('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
   const days = Math.floor(minutes / MINUTES_PER_DAY);
   const hours = Math.floor((minutes % MINUTES_PER_DAY) / MINUTES_PER_HOUR);
   const mins = minutes % MINUTES_PER_HOUR;
@@ -42,11 +63,18 @@ function formatReset(epochSeconds: number, label: string): string {
   ]
     .filter(Boolean)
     .join(' ');
-  const when = label.endsWith('d')
-    ? `${resetDate.toLocaleDateString('en-GB', { weekday: 'short' })} ${time}`
-    : time;
-  return `${duration || '0m'} @ ${when}`;
+  return `${duration || '0m'} ${at}`;
 }
+
+/** How one window reads; the defaults keep the historical `(duration @ when)`. */
+export type WindowOptions = {
+  /** Reset granularity; defaults to the weekday for day-long labels. */
+  when?: WhenStyle;
+  /** Prefix the reset with the remaining time. */
+  countdown?: boolean;
+  /** Drop the parentheses around the reset. */
+  bare?: boolean;
+};
 
 /** One coloured `<label> <bar> <percent>% (<reset>)` segment, or undefined. */
 export function formatWindow(
@@ -54,13 +82,19 @@ export function formatWindow(
   label: string,
   percent: number,
   resetEpochSeconds: number,
+  { when, countdown = true, bare }: WindowOptions = {},
 ): string | undefined {
   if (!Number.isFinite(percent) || !Number.isFinite(resetEpochSeconds)) {
     return undefined;
   }
+  const reset = formatReset(
+    resetEpochSeconds,
+    when ?? (label.endsWith('d') ? 'weekday' : 'time'),
+    countdown,
+  );
   return ctx.ui.theme.fg(
     pickColor(percent),
-    `${label} ${bar(percent)} ${percent}% (${formatReset(resetEpochSeconds, label)})`,
+    `${label} ${bar(percent)} ${percent}% ${bare ? reset : `(${reset})`}`,
   );
 }
 

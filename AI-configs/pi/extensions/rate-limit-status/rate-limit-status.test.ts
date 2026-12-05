@@ -698,9 +698,39 @@ test('opencode-go pickUsage drops unusable meters and malformed bodies', () => {
   }
 });
 
+test('opencode-go reset is bare, countdown only on 5h, weekdays and dates after', (t) => {
+  t.mock.timers.enable({
+    apis: ['Date'],
+    now: Date.parse('2025-01-03T10:00:00Z'),
+  });
+  const now = Date.now() / 1000;
+  const text =
+    opencodeGo.format(
+      ctx,
+      snap({
+        '5h-used': '2',
+        '5h-reset': String(now + 2 * 3600 + 46 * 60),
+        '7d-used': '2',
+        '7d-reset': String(now + 4 * 86_400),
+        '1M-used': '21',
+        '1M-reset': String(now + 12 * 86_400 + 17 * 3600 + 29 * 60),
+      }),
+    ) ?? '';
+  const weekday = '(Mon|Tue|Wed|Thu|Fri|Sat|Sun)';
+  const month = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+  assert.match(text, /5h ░{10} 2% 2h 46m @ \d\d:\d\d/);
+  assert.match(text, new RegExp(`7d ░{10} 2% @ ${weekday} \\d\\d:\\d\\d`));
+  assert.match(
+    text,
+    new RegExp(`1M ██░░░░░░░░ 21% @ \\d{1,2} ${month} \\d\\d:\\d\\d`),
+  );
+  assert.doesNotMatch(text, /[()]/);
+  assert.doesNotMatch(text, /\dd \d+h/);
+});
+
 test('opencode-go format renders the three windows, each coloured once', () => {
   const text = opencodeGo.format(ctx, snap(pickUsage(goUsageBody(42)) ?? {}));
-  assert.match(text ?? '', /^<dim>5h .*42% \(.*\)<\/dim>/);
+  assert.match(text ?? '', /^<dim>5h .*42% .* @ .*<\/dim>/);
   assert.match(text ?? '', /7d .*42%/);
   assert.match(text ?? '', /1M .*42%/);
   assert.doesNotMatch(text ?? '', /<\w+>[^<]*<\w+>/);

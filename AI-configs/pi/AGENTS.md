@@ -16,6 +16,25 @@ Pi (`@earendil-works/pi-coding-agent`) configuration. Cross-CLI rules live in
 - `tsconfig.json` - maps pi packages to the managed install, bump the version
   after a pi update
 
+## Typecheck
+
+Extensions run through node type stripping, which never reads types, and no
+`package.json` here installs `tsc`. Check `tsconfig.json` from the repo root:
+
+```bash
+pnpm dlx --package=typescript tsc --noEmit -p AI-configs/pi/tsconfig.json
+```
+
+No pnpm:
+
+```bash
+npx --yes --package=typescript tsc --noEmit -p AI-configs/pi/tsconfig.json
+```
+
+Never `pnpm dlx tsc` or `npx tsc`: that installs the deprecated `tsc` stub and
+prints "This is not the tsc command you are looking for". `--package=typescript`
+is what selects the real compiler.
+
 ## Quirks
 
 - Pi rewrites `agent/settings.json` at runtime (`lastChangelogVersion`,

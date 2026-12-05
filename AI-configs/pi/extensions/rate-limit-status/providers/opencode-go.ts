@@ -1,17 +1,18 @@
 import type { ExtensionContext } from '@earendil-works/pi-coding-agent';
 import { formatWindow, joinParts } from '../internal/format-shared.ts';
+import type { WindowOptions } from '../internal/format-shared.ts';
 import type { HeaderMap, RateLimitProvider } from '../internal/types.ts';
 
 const PROVIDER = 'opencode-go';
 const ENDPOINT = 'https://opencode.ai/zen/go/v1/usage';
 const TIMEOUT_MS = 5000;
 
-/** Window label in the footer -> meter name in the endpoint's body. */
+/** Window label -> meter name in the endpoint's body -> how the reset reads. */
 const WINDOWS = [
-  ['5h', 'rolling'],
-  ['7d', 'weekly'],
-  ['1M', 'monthly'],
-] as const;
+  ['5h', 'rolling', { when: 'time', countdown: true }],
+  ['7d', 'weekly', { when: 'weekday', countdown: false }],
+  ['1M', 'monthly', { when: 'date', countdown: false }],
+] as const satisfies readonly (readonly [string, string, WindowOptions])[];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -84,12 +85,13 @@ export const opencodeGo = {
     }
     return joinParts(
       ctx,
-      WINDOWS.map(([label]) =>
+      WINDOWS.map(([label, , options]) =>
         formatWindow(
           ctx,
           label,
           Number(headers[`${label}-used`]),
           Number(headers[`${label}-reset`]),
+          { ...options, bare: true },
         ),
       ),
     );
