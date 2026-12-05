@@ -261,6 +261,14 @@ rows = [
   ["$summary"],
 ]
 
+# `pi/extensions/session-title` reports its generated name as the pane's `topic`
+# token, so the topic alone is enough. This override REPLACES the default rows for
+# pi: `terminal_title_stripped` would keep the `π - <name> - <folder>` form and
+# repeat the topic under a prefix. `$summary` stays for pi-subagents, which
+# publishes `summary` and `title-suffix` while async subagents run.
+[ui.sidebar.agents.rows_by_agent]
+pi = [["state_icon", "workspace"], ["$topic"], ["$summary"]]
+
 [experimental]
 # Kitty graphics (image previews) are off by default, locally and over --remote.
 # Read from the client's config, so this covers `herdr --remote hp` too.
