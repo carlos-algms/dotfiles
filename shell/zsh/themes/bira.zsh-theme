@@ -15,7 +15,10 @@ PROMPT=${PROMPT/'%(!.#.$)'/'%(!.#.λ)'}
 if [[ $OSTYPE == darwin* ]]; then
   os_icon=$'%F{15}\uf179%f'
 else
-  os_icon=$'%F{208}\uf31b%f'
+  case $(sed -n 's/^ID=//p' /etc/os-release) in
+    ubuntu*) os_icon=$'%F{208}\uf31b%f' ;;
+    *)       os_icon=$'%F{135}\uf30a%f' ;;
+  esac
 fi
-PROMPT=${PROMPT/'╭─'/"╭─${os_icon} "}
+PROMPT=${PROMPT/'╭─'/"╭─ ${os_icon} "}
 unset os_icon
