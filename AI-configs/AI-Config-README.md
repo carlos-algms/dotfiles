@@ -56,29 +56,12 @@ ln -s $(pwd)/AI-configs/agents    ~/.claude/agents
 ln -s $(pwd)/AI-configs/base-ai-instructions.md ~/.claude/CLAUDE.md
 ```
 
-### Claude personal account (macOS)
+### Claude personal account (macOS) - retired
 
-`~/.claude/` is the work account. `~/.claude-personal/` is the personal account.
-The `claude()` function in `shell/common/aliases_ai.sh` sets
-`CLAUDE_CONFIG_DIR=~/.claude-personal` outside `~/work/`. Each config dir has
-its own Keychain login, plugins, MCP servers, and history.
-
-```bash
-mkdir -p ~/.claude-personal
-ln -s $(pwd)/AI-configs/claude/claude-personal-settings.json ~/.claude-personal/settings.json
-ln -s $(pwd)/AI-configs/claude/claude-statusline.sh          ~/.claude-personal/statusline.sh
-ln -s $(pwd)/AI-configs/claude/hooks                         ~/.claude-personal/hooks
-ln -s $(pwd)/AI-configs/claude/output-styles                 ~/.claude-personal/output-styles
-ln -s $(pwd)/AI-configs/claude/mods                          ~/.claude-personal/mods
-
-ln -s $(pwd)/AI-configs/skills    ~/.claude-personal/skills
-ln -s $(pwd)/AI-configs/agents    ~/.claude-personal/agents
-
-ln -s $(pwd)/AI-configs/base-ai-instructions.md ~/.claude-personal/CLAUDE.md
-```
-
-Then run `claude` outside `~/work/`, `/login` with the personal account, and
-install the plugins again.
+Personal Claude subscription ended: `~/.claude-personal/` was deleted and the
+cwd switch in `shell/common/aliases_ai.sh` is commented out. `~/.claude/` is the
+only config dir. `claude-personal-settings.json` stays tracked but is not
+installed anywhere.
 
 ## agy (Antigravity CLI)
 
@@ -252,12 +235,12 @@ Herdr resumes agent sessions after a server restart or reboot through
 `herdr integration install <agent>` hooks. The hooks are tracked here, so a new
 machine needs only the links above, not the install:
 
-| Agent  | Hook script                          | Registered in                                           |
-| :----- | :----------------------------------- | :------------------------------------------------------ |
-| Claude | `claude/hooks/herdr-agent-state.sh`  | `claude-settings.json`, `claude-personal-settings.json` |
-| Codex  | `codex/herdr-agent-state.sh`         | `codex/hooks.json`                                      |
-| Cursor | `cursor/herdr-agent-state.sh`        | `cursor/hooks.json`                                     |
-| Pi     | `pi/extensions/herdr-agent-state.ts` | auto-loaded extension                                   |
+| Agent  | Hook script                          | Registered in          |
+| :----- | :----------------------------------- | :--------------------- |
+| Claude | `claude/hooks/herdr-agent-state.sh`  | `claude-settings.json` |
+| Codex  | `codex/herdr-agent-state.sh`         | `codex/hooks.json`     |
+| Cursor | `cursor/herdr-agent-state.sh`        | `cursor/hooks.json`    |
+| Pi     | `pi/extensions/herdr-agent-state.ts` | auto-loaded extension  |
 
 Verify with `herdr integration status`. Restart running agents afterwards: a
 hook reports the session only when the session starts.

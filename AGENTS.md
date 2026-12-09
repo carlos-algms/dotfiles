@@ -32,7 +32,7 @@ before proposing, editing, staging, or committing any path it covers:
 - `AI-configs/AGENTS.md` - AI assistant configs, symlink layout, per-CLI rules.
   Covers `AI-configs/` and these home paths, which are or contain links into
   this repo:
-  - `~/.claude/`, `~/.claude-personal/`
+  - `~/.claude/`
   - `~/.codex/`, `~/.gemini/`, `~/.cursor/`, `~/.pi/agent/`
   - `~/.config/opencode/`, `~/.agents/skills/` (whole-dir links)
   - `~/.config/crush/crush.json`, `~/.opencodereview/rule.json`

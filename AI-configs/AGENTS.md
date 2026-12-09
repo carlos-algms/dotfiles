@@ -11,10 +11,10 @@ in `AI-Config-README.md`; read it only when installing or relinking.
   except Claude auto-discovers it. Claude links `~/.claude/skills/` directly. Do
   not add other per-CLI skill links
 - `agents/` - subagent definitions. Linked as `~/.claude/agents`,
-  `~/.claude-personal/agents`, `~/.config/opencode/agents`, and
-  `~/.agents/agents` (cross-tool user-scope path). Claude Code frontmatter is
-  read as-is by pi-subagents, but its capitalized `tools` names and model
-  aliases (`sonnet`, `opus`, `haiku`) fail a Pi launch; `inherit` works
+  `~/.config/opencode/agents`, and `~/.agents/agents` (cross-tool user-scope
+  path). Claude Code frontmatter is read as-is by pi-subagents, but its
+  capitalized `tools` names and model aliases (`sonnet`, `opus`, `haiku`) fail a
+  Pi launch; `inherit` works
 - `google-elephant-goldfish/` - vendored port of Google's Elephant-Goldfish
   Model (design-review skills). Skills live in `skills/egm-*`, personas in
   `agents/egm-*.md`, resources and runtime docs here. Port doc, patch manifest,
@@ -23,9 +23,9 @@ in `AI-Config-README.md`; read it only when installing or relinking.
 - `claude/` - Claude settings, statusline, hooks, output styles, mods
 - `claude/mods/<name>/` - Claude Code mods (plugins with a hooks module), one
   folder each. Each folder must be listed in `CLAUDE_CODE_PLUGIN_DIRS`
-  (colon-separated) in the `env` of both `claude-settings.json` and
-  `claude-personal-settings.json`. Check with `claude plugin validate <folder>`
-  and `claude plugin test <folder>`
+  (colon-separated) in the `env` of `claude-settings.json`. The retired
+  `claude-personal-settings.json` stays tracked but is not installed. Check with
+  `claude plugin validate <folder>` and `claude plugin test <folder>`
 - `codex/`, `cursor/`, `pi/`, `opencode/`, `crush-ai/`, `opencodereview/` -
   per-CLI config
 - `COMPONENTS-sync.md` - how third-party skills, agents, and hooks are vendored
@@ -40,9 +40,9 @@ in `AI-Config-README.md`; read it only when installing or relinking.
 - Never symlink an individual file inside an already-linked directory, and never
   "fix divergence" between the two paths: they are one file
 - Check the parent with `ls -la ~/.claude/` before touching any link
-- `~/.claude/` (work) and `~/.claude-personal/` (personal) have the same link
-  set, except `settings.json` (`claude-settings.json` vs
-  `claude-personal-settings.json`). Mirror any link change in the other dir
+- Personal Claude subscription ended, so `~/.claude-personal/` was removed and
+  the cwd switch in `shell/common/aliases_ai.sh` is commented out. `~/.claude/`
+  is the only config dir
 - `~/.agents/agents` is the cross-tool user-scope agent root. Pi scans it
   natively; other CLIs read it per their own docs
 
@@ -72,9 +72,7 @@ in `AI-Config-README.md`; read it only when installing or relinking.
   `bash "$HOME/..." session` instead, so it works on any machine
 - After `herdr integration install <agent>`, herdr adds its absolute-path entry
   again next to the patched one. Delete the absolute-path entry and keep one
-  `$HOME` entry per file. For Claude, install once per config dir:
-  `herdr integration install claude`, then
-  `CLAUDE_CONFIG_DIR=~/.claude-personal herdr integration install claude`
+  `$HOME` entry per file. For Claude: `herdr integration install claude`
 
 ## agent-browser skill
 
