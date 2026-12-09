@@ -18,10 +18,11 @@ Cross-platform keyboard remapper.
   `/etc/gshadow` while `/etc/group` keeps no membership. Verify with
   `getent group input | grep -w $USER`, never with the `usermod` exit code, and
   fix by appending `input:x:104:carlos` to `/etc/group`
-- The config uses plain `tap-hold` on purpose. Do not switch it to
-  `tap-hold-opposite-hand` or add `tap-hold-require-prior-idle`: both forbid the
-  intended `d`+`f` and `j`+`k` same-hand chords, and idle detection also breaks
-  word-initial `it`, `end`, `word` and `own` on the top-row mod keys
+- The config uses `tap-hold-tap-keys` on purpose: listed keys force a tap,
+  everything else waits for the timeout like plain `tap-hold`. Do not switch it
+  to `tap-hold-opposite-hand` or add `tap-hold-require-prior-idle`: both forbid
+  the intended `d`+`f` and `j`+`k` same-hand chords, and idle detection also
+  breaks word-initial `it`, `end`, `word` and `own` on the top-row mod keys
 - `process-unmapped-keys yes` is load-bearing. Only processed keys are queued
   while a tap-hold is undecided, which is what lets hold-`s` open the nav layer
   without eating the `s` in words like `should`

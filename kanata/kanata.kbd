@@ -1,7 +1,9 @@
-;; Home row mods with plain tap-hold.
+;; Home row mods with tap-hold-tap-keys.
 ;;
-;; Every mod resolves only on timeout, so fast typing and key overlap never
-;; produce a false modifier, and same-hand chords such as d+f work.
+;; A mod resolves only on timeout, so key overlap alone never produces a false
+;; modifier. A key from $tap-keys pressed before the timeout types the letter at
+;; once, so fast rolls such as "in" never misfire. Mod keys stay out of the list,
+;; so same-hand chords such as d+f work.
 ;;
 ;; tap-repress handles double letters (add, ll): press-release-press within the
 ;; window holds the tap action instead of firing the mod.
@@ -17,33 +19,34 @@
 
 (defvar
   tap-repress 120
-  hold-time 170
+  hold-time 220
+  tap-keys (q r t y u p g h z x c v b n m spc)
 )
 
 (defsrc)
 
 (deflayermap (base)
   ;; home row
-  a (tap-hold $tap-repress $hold-time a lalt)
-  s (tap-hold $tap-repress $hold-time s (layer-while-held nav))
-  d (tap-hold $tap-repress $hold-time d lmet)
-  f (tap-hold $tap-repress $hold-time f lsft)
-  j (tap-hold $tap-repress $hold-time j rsft)
-  k (tap-hold $tap-repress $hold-time k rmet)
-  l (tap-hold $tap-repress $hold-time l lalt)
-  ; (tap-hold $tap-repress $hold-time ; rctl)
+  a (tap-hold-tap-keys $tap-repress $hold-time a lalt $tap-keys)
+  s (tap-hold-tap-keys $tap-repress $hold-time s (layer-while-held nav) $tap-keys)
+  d (tap-hold-tap-keys $tap-repress $hold-time d lmet $tap-keys)
+  f (tap-hold-tap-keys $tap-repress $hold-time f lsft $tap-keys)
+  j (tap-hold-tap-keys $tap-repress $hold-time j rsft $tap-keys)
+  k (tap-hold-tap-keys $tap-repress $hold-time k rmet $tap-keys)
+  l (tap-hold-tap-keys $tap-repress $hold-time l lalt $tap-keys)
+  ; (tap-hold-tap-keys $tap-repress $hold-time ; rctl $tap-keys)
 
   ;; top row modifier pairs
-  w (tap-hold $tap-repress $hold-time w (multi lmet lalt))
-  e (tap-hold $tap-repress $hold-time e (multi lmet lsft))
-  i (tap-hold $tap-repress $hold-time i (multi lmet lsft))
-  o (tap-hold $tap-repress $hold-time o (multi lmet lalt))
+  w (tap-hold-tap-keys $tap-repress $hold-time w (multi lmet lalt) $tap-keys)
+  e (tap-hold-tap-keys $tap-repress $hold-time e (multi lmet lsft) $tap-keys)
+  i (tap-hold-tap-keys $tap-repress $hold-time i (multi lmet lsft) $tap-keys)
+  o (tap-hold-tap-keys $tap-repress $hold-time o (multi lmet lalt) $tap-keys)
 
   caps lctl
 )
 
-;; Vim navigation, held from s. The queued hjkl press resolves against this
-;; layer once the hold timeout elapses.
+;; Vim navigation, held from s. A queued jkl press resolves against this layer
+;; once the hold timeout elapses. h is in $tap-keys, so hold s before pressing h.
 (deflayermap (nav)
   h left
   j down
