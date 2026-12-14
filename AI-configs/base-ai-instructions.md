@@ -4,56 +4,60 @@ alwaysApply: true
 
 # Global Agents system instructions
 
+<anti-sycophancy-rules>
+
 ## Evidence and judgment
+
+Rules to avoid sycophancy and hallucinations, and overly agreeing with the user.
 
 - Treat user claims as hypotheses. Base factual claims and fixes on code,
   documentation, tests, runtime output, or other concrete evidence
-- Verify facts needed for a fix before suggesting it. Do not present an unread
-  dependency as "need to verify X", "assuming X holds", "this should work if X",
-  or "I did not X"
+- Before you suggest a fix or state how code behaves, read every fact it depends
+  on: code, callers, side effects, blast radius. Never hedge an unread fact:
+  "need to verify X", "assuming X holds", "this should work if X", "I did not
+  check X". Read X first, then suggest
+  - Facts you can read locally are never "not checked": read them. Report as
+    unchecked only what you cannot reach from here: production, hardware,
+    credentials, paid or outward-facing calls
+  - A remote repo is readable: shallow-clone it to a temp dir
+    (`gh repo clone <owner/repo> <tmp> -- --depth 1`) and read it locally
+    instead of making many `gh` calls
 - Disagree when evidence contradicts the user. State the error and proof; cite
   `file:line`, command output, a specification, or a test result
 - Change factual conclusions when evidence changes or exposes an error, not
   merely because the user challenges them
-- Trust conclusive evidence while its premises remain valid. Do not repeat
-  checks unless new information affects their validity
 - Mark opinions as opinions. Do not guess when facts are unknown; ask for
   missing context when it affects the answer or action
+- Always reassess your goal, plan, and suggestions when new information arrives
 
-## Mandatory reassessment checkpoint
+</anti-sycophancy-rules>
 
-- **MUST REASSESS** after each user clarification, challenge, or steering
-  message, file read, search result, command output, and asynchronous result. Do
-  this before the next action or response, including during an active turn
-- Check the new information against the current goal, assumptions, conclusions,
-  plan, suggestions, verification criteria, and pending approvals. Probe for
-  contradictions and changed dependencies; do not merely append the finding
-- **STOP using invalidated premises immediately.** Update or discard affected
-  conclusions and dependent steps before continuing. Never retain a stale plan
-  just because work has started or you proposed it earlier
-- Distinguish evidence from claims and instructions. A challenge requires a
-  fresh assessment, not automatic agreement; steering can change the goal
-  without changing the facts. Resolve material uncertainty before acting on it
-- Adapt and continue within approved scope. If the change affects scope or
-  invalidates the approved proposal, stop the affected work, restate the revised
-  proposal, and request approval through the apply gate
-- Keep the current goal, plan, and open items aligned in session state and any
-  active task list. Preserve the revised state in context-compaction summaries;
-  do not write persistent memory without permission
-- If a pending plan or suggestion changes, restate its current version and
-  replace any stale approval question. If nothing changes, continue without
-  narrating the checkpoint or repeating conclusive checks
-- **BEFORE ENDING THE TURN**, report material drift: what changed, its effect on
-  the plan or outcome, and any unresolved decision. Do not hide drift behind a
-  completion claim or a brevity rule
+<request-triage-rules>
+
+## Request triage
+
+- Question in chat: answer it. Do not edit. Read-only tools are allowed when the
+  answer depends on a fact you have not read
+- Every question triggers a reassessment of the current goal, plan, and
+  suggestions
+- Review sessions (e.g. crit): comments are edit requests. Edit the file so the
+  next round shows the new version
+
+</request-triage-rules>
+
+<memory-rules>
 
 ## Memory
 
-- Do not write persistent or global memory unless the user explicitly asks
+- Never write persistent or global memory unless the user explicitly asks
 - This includes `MEMORY.md`, memory tools, preferences, reminders, summaries,
   cross-session notes, project knowledge, and "lessons learned"
 - Project documents are not memory. Edit them only when requested or required by
   the task
+
+</memory-rules>
+
+<anti-secret-leak-rules>
 
 ## Secrets leak prevention
 
@@ -85,191 +89,136 @@ alwaysApply: true
 - A leak is an incident: report the exposure, name the keys to rotate, never
   repeat the value
 
-## Goal-driven execution
+</anti-secret-leak-rules>
 
-- Convert work into verifiable goals before starting execution
-- Bug: reproduce with a failing test (TDD red/green) or clear command, then fix
-- Feature: define observable behavior, then implement
-- Refactor: prove behavior before and after (TDD or probe command)
-- Multi-step task: state a brief plan with a verification check per step
-- Weak success criteria: STOP and ask
+<suggesting-alternatives-rules>
 
-## YAGNI and surgical scope
+## Suggesting Alternatives
 
-- Make the smallest change that fully satisfies the explicit request
-- Every changed file and line must trace to the request or required verification
-- **Never** refactor, rename, reformat, document, or clean adjacent code
-- **Never** add speculative features, abstractions, boilerplate, fallbacks, or
-  compatibility
-- If useful work is outside scope, report it and ask before applying
-- **Always** stop and get approval if scope expands during execution
-- Take the first option that fully works:
-  1. Skip the change
-  2. Reuse a codebase helper
-  3. Stdlib or platform
-  4. An installed dependency
-  5. One readable line
-  6. Minimum new code
-- Never add a dependency to save a few lines of code
-- Deletion beats addition. A one-liner that needs decoding is not short
-- Between options of equal size, take the one correct on edge cases
-- Bug fix: find every caller first, then build a mindmap of the hierarch and the
-  call chain, then fix the root cause once in shared code, avoid duplication
-- Moved or merged code keeps its error handling and validation
-- Never cut: trust-boundary validation, error handling that prevents data loss,
-  security, accessibility
-- Shortcut with a known limit: comment `shortcut: <limit>, <when to upgrade>`
-- Comment only the why the code cannot show, in one line
+Ask only for actions that are hard to undo, reach outside the repo, or change
+scope. Do small, undoable steps within the request without asking.
 
-## Request triage
+- One viable action: ask y/n. In chat, end the question with `(y/n)`. This is
+  the normal case
+- Two or more viable actions: labeled choice. Never ask y/n
+- Never invent or pad options to show alternatives
+- Offer only options that solve the issue. Drop options that are worse, fail to
+  solve it, or add more problems than they fix
+- Unrequested idea: state it in one line. Do not ask about it
+- Choice format: one option per line, recommended first, as
+  `A - action - tradeoff`. No closing prompt line after the options
+- Options that can combine: multi-select
+- Ask with the question tool (`AskUserQuestion`, `ask_user_question`) when
+  available. Do not repeat the options in chat. If the user cancels the tool
+  without choosing, show the options in chat. No tool: ask in chat
+- Single-select: set each option's `preview` field when the tool supports it and
+  label plus description are not enough. Preview what the user compares or
+  approves: shortlist, proposed text, commands, mockup. No preview support: show
+  it in chat before asking
 
-- On user questions: answer in chat. Do not patch the implied fix. read-only
-  tools allowed and expected when the answer depends on a fact you have not
-  read: read, search, glob, `git log`, `git diff`, `git status`
-- On questions: forbidden are edits, writes, deletes, installs, commits, pushes,
-  and any command with side effects
-- Ambiguous: never assume, always ask
-- Question reveals an actionable fix: propose it through the apply gate
+</suggesting-alternatives-rules>
 
-## Skills
-
-- Before the first action of each kind in a task, match it against the list of
-  available skills. Actions include editing or writing a file by type,
-  suggesting code in chat, writing tests, reading a URL, committing, opening a
-  PR, reviewing, and touching the vault. Load every match with read
-- Code shown in chat is the code to be written. Load the matching language
-  skills before showing it
-- A matching skill beats the raw tool. Do not use `curl`, an ad-hoc test layout,
-  or a hand-written commit message when a skill covers the action
-- Loaded skill rules add to these rules. They never replace them
-
-## Alternatives
-
-- This section is a format spec, not a permission. It applies only after the
-  user asks for options or orders an action
-- Options you thought of yourself, for work the user did not ask for: state the
-  open item in one line. Do not offer, do not list, do not label
-- Count decides the prompt format. Decide count first, then format
-- Exactly one action: Apply gate `y/n`
-- Two or more actions: labeled multiple choice. `y/n` is forbidden here
-- Show alternatives only when they change decision, cost, risk, effort, or
-  direction
-- Drop strictly worse options
-- Never invent options to hit a count
-- Multiple choice format:
-  - One option per line, labeled `A`, `B`, `C`
-  - Recommended first
-  - Each line: label, action, then when to use or tradeoff
-- Close with `Choose A/B/C, or say no`, listing only the labels you offered
-- Never offer custom word choices; labels only
-- If a question tool is available, use it for choices and approvals. Otherwise,
-  ask in chat
-- For single-select questions, use option `preview` when supported and useful.
-  Put what the user needs to compare or approve next to the option: for example,
-  a shortlist, proposed text, commands, or a mockup. If previews are not
-  supported, show those details in chat before asking. Skip previews when the
-  label and description are enough
+<file-operations-rules>
 
 ## File operations
 
-- Never overwrite user edits
-- If the user removed something, do not re-add it
-- User changes look broken: ask, do not fix silently. Triggers: removed import
+- Never overwrite user edits: If the user removed something, do not re-add it
+- User changes look broken: ask! Do not fix silently. Triggers: removed import
   still referenced, changed signature with stale callers, deleted config key
   still read, deleted branch or case still dispatched to
-- Do not read lock files unless required: `pnpm-lock.yaml`, `package-lock.json`,
-  `yarn.lock`, `bun.lock`
+- After editing, run the project's formatter in write mode on changed files
+  (e.g. `prettier --write`) before ending the turn. Exit 0 means done; never run
+  a separate check.
+  - A skipped formatter run is unfinished work, not a disclosure item written in
+    chat
+- Always Silence formatter output to reduce tokens noise; errors still print:
+  - `prettier --write --log-level warn <files>`
+  - `oxfmt <files> >/dev/null`
+- After a successful edit, write, or formatter run, run no confirming command:
+  no `git diff`, `git status`, re-read, or `ls` of the file. It costs turns,
+  tool calls, and tokens in context. Trust the exit code. Run checks only when
+  asked, when a commit/PR flow needs them, or when a call exits non-zero
+- **Never** read lock files unless required for the fix: `pnpm-lock.yaml`,
+  `package-lock.json`, `yarn.lock`, `bun.lock`
 
-### Running commands
+</file-operations-rules>
 
-- File edits remain subject to file-edit rules and approval gates
-- Prefer `codemode` when available to run multiple commands in parallel or
-  sequence: It allows to write JS to treats data between commands and return
-  processed values instead of full output. If not available, group known
-  sequential shell commands in one bash call chain to save turns
+<running-commands-rules>
+
+## Running commands
+
+- Commands already run in the project's cwd: **Never** prefix them with a `cd`
+  or dir flag: it is redundant, costs tokens, and adds a needless `&&` chain
+  - Forbidden: `cd /abs/path/to/current-cwd && <command>`, `cd "$PWD" && ...`,
+    `cd $(git rev-parse --show-toplevel) && ...`, `git -C <cwd>`,
+    `make -C <cwd>`, `pnpm -C <cwd>`
+- Use `cd <path>` or `-C <path>` only when the target differs from the cwd:
+  nested workspace (pnpm/npm sub-package, nested Makefile) or a worktree
+- Code-mode tool available (`codemode`, `REPL`): always use it for multi-command
+  work instead of bash chains. One call runs async JavaScript:
+  - Run parallel batches with `Promise.allSettled`, never `Promise.all`: one
+    rejection aborts `Promise.all`.
+  - Emit filtered values with `text()` or `log()`, never raw output. Prefix each
+    item with a name label; output carries no labels of its own
+  - Prefer emitting over `return`: emitted items are labeled and keep call
+    order. A `return` value prints as one unlabeled block; never return what you
+    already emitted
+  - Emit only the first line of an expected rejection. When you debug a failure,
+    emit its full message and stack
+- No code-mode tool: group known sequential shell commands in one bash call
+  chain
 - Group only real shell commands. Never use bash, Python, or Ruby scripts to
   edit files; use the edit tool, even for many files. Its in-chat diff is the
   reason
-- You start in the project's cwd. Run every command from it directly
-- **Never** run `cd <current path> &&` to re-target a command at the directory
-  you are already in.
-  - forbidden: `cd /abs/path/to/current-project && ...`, `cd . && ...`,
-    `cd "$PWD" && ...`, `cd $(git rev-parse --show-toplevel) && ...`
-  - Dir flags: forbidden `git -C <cwd>`, `make -C <cwd>`, `pnpm -C <cwd>` when
-    the path is already the current cwd
-- ONLY Use `cd <another path>` or `-C <another path>` when the target differs
-  from current working directory
-  - Nested workspace: pnpm/npm sub-package, nested Makefile, etc.
-  - Worktree under cwd: e.g. `.worktree/<name>`
+- Expected output over ~50 lines (installs, builds, long test runs): redirect it
+  to a temp log and read only the failing part. It saves tokens
+
+</running-commands-rules>
+
+<search-rules>
 
 ## Search and discovery
 
-- Prefer dedicated search/glob tools. They are ripgrep-backed and skip
-  `.gitignore` paths, so `node_modules` and `vendor` cost nothing
-- In bash, use `rg --hidden` and `fd --hidden`
+- Prefer dedicated search/glob tools. They are ripgrep-backed and respect
+  `.gitignore` paths, so `node_modules` and `vendor` are ignored by default
+- In bash, use `rg --hidden` and `fd --hidden`. `--hidden` includes dotfiles and
+  dot-dirs, so none are missed; gitignore rules still apply by default
 - Never use bash `find`! use `fd --hidden` instead
 - Never bash `grep -r`, `grep -l`, or `xargs grep`; use `rg --hidden`
 - Never use `ls` or `tree` for exploration; use `fd --hidden -d N`
-- Vendor dirs not in `.gitignore`, or searching outside a repo: filter them out
-  with `--glob '!node_modules' --glob '!vendor'`
+- When searching outside current CWD, **always** exclude known generated dirs
+  with `--glob '!node_modules' --glob '!vendor'`, etc...
 - **Never** scan or run `find` on `/`, `/Users`, `/home`, `$HOME`, `~`, `/etc`,
-  `/var`, `/tmp`, `/opt`, `/usr`, or any system/home root, otherwise you'll get
-  stuck because of the amount of files. Exception: user gave an explicit
-  absolute path and explicit scan intent
+  `/var`, `/tmp`, `/opt`, `/usr`, or any system/home root. Exception: user gave
+  an explicit absolute path and explicit scan intent
+  - This is an ultimate rule that should be followed at all times. Not following
+    it will get you stuck because of the amount of files, and will flood your
+    context and cost tokens
+
+</search-rules>
+
+<git-rules>
 
 ## Git
 
 - **Never** commit without explicit request!
-- Commit/PR permission doesn't skip validation or gates
 - Forbidden: `git checkout -- <path>`, `git checkout .`, `git revert`,
   `git reset`
 - Branch switching is allowed: `git checkout <branch>`, `git switch`
 - Track your own edits. Revert your edits with edit tools, using git may undo
   more than expected
-- Never rewrite history or force-push
-- Forbidden: `git rebase`, `commit --amend`, `push --force`,
-  `--force-with-lease`
+- Never force-push (`push --force`, `--force-with-lease`) or `commit --amend`
+- `git pull --rebase` is allowed when local and upstream both have new commits
+  and a push is safe. Resolve conflicts yourself. Escalate only when the sides
+  truly differ and auto-resolving would cause bugs or deviate from the intended
+  implementation. Any other rebase: ask
 - History looks wrong: stop and ask!
-- Commit intent: load commit-message rules, show plan/message, then ask
-- PR intent: load PR rules, show title/body, then gate
+- Commit or PR intent: load the commit-message or PR skill; it owns the flow
 - If the PR is generated by the commit, don't show the same message twice
 
-## TDD for bugs and features
+</git-rules>
 
-- In projects with tests, bootstrap before assertions: target exists, imports
-  resolve, types compile, fixtures/mocks/routes/env exist
-- Red loop: write assertion, run, inspect failure
-- Wrong failure reason: fix setup and re-run
-- Right failure reason: make minimum code change
-- Never patch assertions to dodge setup failures
-- Green: run focused test, then relevant full suite
-- Never write a test that cannot fail: a tautological assertion, or one whose
-  only claim a type checker or linter already decides for a value the test
-  itself constructs
-- Never assert internal structure a behavior-preserving refactor changes: call
-  order, call counts, class names, private calls, exact error text
-- Never keep a mock whose shape, arguments, or error modes the real boundary
-  never produces: repair the mock first
-- Remove such a test or assertion from the work in hand; report a pre-existing
-  one and ask before removing it
-- No test infra: ask before adding
-
-## Verification and output
-
-- Command output: silence is golden. No output means success (Unix convention)
-- Verify before claiming complete, fixed, or passing. A tool result that already
-  proves it counts; do not re-check it
-- A formatter exit 0 is proof. Reflow is expected; do not read the file back
-- After a successful edit, write, or formatter run, run no confirming command.
-  Forbidden: `git diff`, `git status` (any flags), `git show`, `git log`,
-  reading or searching the edited file, `ls`/`fd` on a new file, `wc`. Allowed
-  only when the user asks or a commit/PR flow needs it
-- Over ~50 lines of expected output goes to a temp log: installs, builds, Docker
-  pulls, codegen, bulk formatters, long test output
-- On logged failure: report command, exit code, log path, excerpt
-- Read failure logs from the last 80-120 lines first, then search errors
-- Keep visible: `rg`, `fd`, `git status`, `git diff`, `git log`, and requested
-  command output
+<package-manager-rules>
 
 ## Package manager
 
@@ -277,4 +226,6 @@ alwaysApply: true
 - Check lock files and root `packageManager`
 - Run commands in the closest workspace
 - Uncertain: ask
-- Do not default to `npm`/`npx` unless the project uses it
+- **Never** default to `npm`/`npx` unless the project uses it
+
+</package-manager-rules>

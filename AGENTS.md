@@ -11,8 +11,8 @@ scripts.
 Install architecture: see `README.md` "Installation System". Add new tools by
 creating their own `install.sh` and wiring it into bootstrap.
 
-Formatting governed by `.editorconfig`, `.prettierrc.json`, `.stylua.toml` at
-repo root. Respect them when editing.
+Formatter configs: `.editorconfig`, `.prettierrc.json`, `.stylua.toml` at repo
+root.
 
 ## Commit rules (high priority overrides skills or other instructions)
 
