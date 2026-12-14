@@ -4,16 +4,23 @@
 // RPC callers, and subagents never pay for a title.
 
 import net from 'node:net';
-import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
+import type {
+  ExtensionAPI,
+  ExtensionContext,
+} from '@earendil-works/pi-coding-agent';
 import {
   ATTEMPT_MARKER,
   buildTitlePrompt,
   cleanTitle,
   firstUserText,
   hasAttemptMarker,
+  SYSTEM_PROMPT,
 } from './title.ts';
 
-const MAX_TITLE_TOKENS = 200;
+// Reasoning models spend output tokens on thinking before any title text, so a
+// small cap ends the request at `length` with nothing to clean. The cap is only
+// an upper bound: the title itself is a few tokens.
+const MAX_TITLE_TOKENS = 4096;
 const REPORT_TIMEOUT_MS = 500;
 const REPORT_RETRY_TIMEOUT_MS = 1500;
 const REPORT_SOURCE = 'pi:session-title';
@@ -105,24 +112,32 @@ async function generateTitle(
     return undefined;
   }
 
-  // Same model and credentials as the session, with output capped so a title
-  // costs at most a couple hundred tokens. `sessionId` routes opencode-go
+  // Same model and credentials as the session. `reasoning: 'minimal'` keeps
+  // thinking from eating the output cap; `sessionId` routes opencode-go
   // (x-opencode-session); `disableContinuation` keeps this out-of-band request
   // from replacing the session's server-side thread.
-  const message = await ctx.modelRegistry.complete(
-    model,
-    {
-      messages: [
-        { role: 'user', content: buildTitlePrompt(text), timestamp: Date.now() },
-      ],
-    },
-    {
-      maxTokens: MAX_TITLE_TOKENS,
-      temperature: 0,
-      sessionId: ctx.sessionManager.getSessionId(),
-      disableContinuation: true,
-    },
-  );
+  const message = await ctx.modelRegistry
+    .streamSimple(
+      model,
+      {
+        systemPrompt: SYSTEM_PROMPT,
+        messages: [
+          {
+            role: 'user',
+            content: buildTitlePrompt(text),
+            timestamp: Date.now(),
+          },
+        ],
+      },
+      {
+        maxTokens: MAX_TITLE_TOKENS,
+        temperature: 0,
+        reasoning: 'minimal',
+        sessionId: ctx.sessionManager.getSessionId(),
+        disableContinuation: true,
+      },
+    )
+    .result();
   if (message.stopReason === 'error' || message.stopReason === 'aborted') {
     return undefined;
   }
@@ -199,7 +214,10 @@ export default function sessionTitle(pi: ExtensionAPI): void {
     // The input event carries raw, unexpanded text, so `/skill:...` and
     // `/template` would be titled literally. Non-interactive sources are not
     // the user's own prompt either.
-    if (event.source !== 'interactive' || event.text.trimStart().startsWith('/')) {
+    if (
+      event.source !== 'interactive' ||
+      event.text.trimStart().startsWith('/')
+    ) {
       return;
     }
 

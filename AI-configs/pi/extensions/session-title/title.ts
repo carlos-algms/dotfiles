@@ -5,26 +5,25 @@ import type { SessionEntry } from '@earendil-works/pi-coding-agent';
 
 export const MAX_MESSAGE_CHARS = 2000;
 export const MAX_TITLE_CHARS = 80;
+export const SYSTEM_PROMPT =
+  'You name coding sessions. Output the title and nothing else: no preamble,' +
+  ' no explanation, no quotes, no markdown, no trailing punctuation.';
 export const INSTRUCTION =
-  'Name this coding session. Reply with only the title: at most six words,' +
-  ' no quotes, no trailing punctuation.';
+  'Write a title for this coding session: at most six words.' +
+  ' Reply with the title only.';
 
 export const ATTEMPT_MARKER = 'session-title';
 
 type ContentPart = { type: string; text?: string };
 
-export function extractText(
-  content: string | readonly ContentPart[],
-): string {
+export function extractText(content: string | readonly ContentPart[]): string {
   if (typeof content === 'string') {
     return content.trim();
   }
 
   return content
     .flatMap((part) =>
-      part.type === 'text' && typeof part.text === 'string'
-        ? [part.text]
-        : [],
+      part.type === 'text' && typeof part.text === 'string' ? [part.text] : [],
     )
     .join(' ')
     .trim();
@@ -47,9 +46,7 @@ export function firstUserText(
   return undefined;
 }
 
-export function hasAttemptMarker(
-  entries: readonly SessionEntry[],
-): boolean {
+export function hasAttemptMarker(entries: readonly SessionEntry[]): boolean {
   return entries.some(
     (entry) => entry.type === 'custom' && entry.customType === ATTEMPT_MARKER,
   );

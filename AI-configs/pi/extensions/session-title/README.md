@@ -11,14 +11,15 @@ bare folder name.
   `ctx.sessionManager.getEntries()`, which covers a session that already had
   history when the extension loaded.
 - Asks the session's own model (`ctx.model`, resolved through
-  `ctx.modelRegistry.complete`) for a title: at most six words,
-  `maxTokens: 200`, `temperature: 0`, `sessionId` from the session,
-  `disableContinuation`. No separate model, no separate credentials.
+  `ctx.modelRegistry.streamSimple`) for a title: at most six words,
+  `maxTokens: 4096`, `temperature: 0`, `reasoning: 'minimal'`, `sessionId` from
+  the session, `disableContinuation`, and a system prompt that demands the title
+  alone. No separate model, no separate credentials.
 - Records the request's token usage with `pi.appendUsage` so `/session` and the
   footer count the extra call.
 - Calls `pi.setSessionName(title)` unless a name appeared while the request was
-  in flight. Pi's own OSC 0 title becomes `π - <title> - <folder>`, and `/resume`
-  lists the title instead of the raw prompt.
+  in flight. Pi's own OSC 0 title becomes `π - <title> - <folder>`, and
+  `/resume` lists the title instead of the raw prompt.
 - Posts the same title to herdr as the pane's `topic` token over
   `HERDR_SOCKET_PATH` (`pane.report_metadata`), and again whenever the name
   changes, including a manual `/name`.
@@ -46,7 +47,8 @@ for them.
 
 ## Gates
 
-- `ctx.mode === "tui"` only. Print, JSON, and RPC runs have no pane to render in.
+- `ctx.mode === "tui"` only. Print, JSON, and RPC runs have no pane to render
+  in.
 - Skips when the session already has a name, checked again after the request
   returns so a `/name` issued meanwhile wins.
 - One attempt per session. `pi.appendEntry` records the attempt in the session,
@@ -60,15 +62,19 @@ for them.
 ## Pitfalls found
 
 - `agent_start` runs **before** the user message is written to the session
-  (`getEntries()` holds only `model_change` / `thinking_level_change`). The first
-  prompt therefore comes from the `input` event.
-- `ctx.modelRegistry.complete()` must receive `sessionId`. `opencode-go` routes on
-  the `x-opencode-session` header that pi derives from it, and a request without
-  it fails with `400 MissingSessionID`.
-- A pane outlives the pi session in it, so a `topic` token left behind would show
-  in whatever runs there next. It is cleared on `session_shutdown` with
-  `reason: "quit"` (best effort, no delivery guarantee on exit) and re-cleared on
-  the next `session_start` that has no name.
+  (`getEntries()` holds only `model_change` / `thinking_level_change`). The
+  first prompt therefore comes from the `input` event.
+- `ctx.modelRegistry.complete()` must receive `sessionId`. `opencode-go` routes
+  on the `x-opencode-session` header that pi derives from it, and a request
+  without it fails with `400 MissingSessionID`.
+- A 200-token cap truncates reasoning models at `length` before any title text
+  exists, so no name is set. The cap is 4096 and `reasoning: 'minimal'` keeps
+  thinking short; streamSimple carries the provider-neutral `reasoning` option
+  that `complete()` lacks.
+- A pane outlives the pi session in it, so a `topic` token left behind would
+  show in whatever runs there next. It is cleared on `session_shutdown` with
+  `reason: "quit"` (best effort, no delivery guarantee on exit) and re-cleared
+  on the next `session_start` that has no name.
 
 ## Tests
 
@@ -76,11 +82,11 @@ for them.
 node --test 'AI-configs/pi/extensions/session-title/*.test.ts'
 ```
 
-`title.test.ts` covers the text helpers. `index.test.ts` drives the factory with a
-stub `pi` and pins the cost gates: no request outside the TUI, none when named,
-one per session across repeated inputs, none after a failure, none for a slash
-command, none after a reload that carries the attempt marker, the usage record, and a
-manual rename winning the race.
+`title.test.ts` covers the text helpers. `index.test.ts` drives the factory with
+a stub `pi` and pins the cost gates: no request outside the TUI, none when
+named, one per session across repeated inputs, none after a failure, none for a
+slash command, none after a reload that carries the attempt marker, the usage
+record, and a manual rename winning the race.
 
 ## Design notes
 
@@ -88,8 +94,8 @@ manual rename winning the race.
   a second provider means a second credential, a second bill, and a second
   failure mode. `maxTokens` is the cost bound instead.
 - The herdr report is display-only metadata, not the terminal title, so it never
-  races pi's own `updateTerminalTitle()` and needs no re-assert after resume or a
-  model change.
+  races pi's own `updateTerminalTitle()` and needs no re-assert after resume or
+  a model change.
 - A failed report is retried once (500 ms, then 1500 ms, as the managed
   `herdr-agent-state.ts` does) and `reported` advances only on a reply, so one
   lost socket write does not blank the row for the session.

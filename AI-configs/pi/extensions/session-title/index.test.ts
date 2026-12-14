@@ -9,7 +9,7 @@ import type {
   ExtensionContext,
 } from '@earendil-works/pi-coding-agent';
 import sessionTitle from './index.ts';
-import { ATTEMPT_MARKER } from './title.ts';
+import { ATTEMPT_MARKER, SYSTEM_PROMPT } from './title.ts';
 
 delete process.env.HERDR_ENV;
 
@@ -40,6 +40,8 @@ function setup(options: {
     names: [] as string[],
     markers: [] as string[],
     usages: [] as unknown[],
+    options: [] as unknown[],
+    context: [] as unknown[],
     name: options.name,
   };
   const reply = options.reply ?? { text: 'Generated Topic' };
@@ -69,14 +71,24 @@ function setup(options: {
       getSessionId: () => 'stub-session',
     },
     modelRegistry: {
-      complete: async () => {
+      streamSimple: (
+        _model: unknown,
+        context: unknown,
+        streamOptions: unknown,
+      ) => {
         state.completions += 1;
-        await reply.pending;
-        if (reply.throws) {
-          throw new Error('provider down');
-        }
+        state.context.push(context);
+        state.options.push(streamOptions);
+        return {
+          result: async () => {
+            await reply.pending;
+            if (reply.throws) {
+              throw new Error('provider down');
+            }
 
-        return assistantMessage(reply.text ?? 'Generated Topic');
+            return assistantMessage(reply.text ?? 'Generated Topic');
+          },
+        };
       },
     },
   } as unknown as ExtensionContext;
@@ -197,6 +209,26 @@ test('records the request usage on the session', async () => {
       usage: { input: 10, output: 5 },
     },
   ]);
+});
+
+test('requests a low-reasoning reply with a cap that fits thinking', async () => {
+  const { state, emit } = setup({});
+  emit('input', prompt);
+
+  await waitFor(() => state.names.length === 1, 'the session name');
+  assert.deepEqual(state.options, [
+    {
+      maxTokens: 4096,
+      temperature: 0,
+      reasoning: 'minimal',
+      sessionId: 'stub-session',
+      disableContinuation: true,
+    },
+  ]);
+  assert.equal(
+    (state.context[0] as { systemPrompt?: string }).systemPrompt,
+    SYSTEM_PROMPT,
+  );
 });
 
 test('records no usage when the request fails', async () => {
