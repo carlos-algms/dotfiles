@@ -18,11 +18,13 @@ BRANCH=$(git --no-optional-locks -C "$DIR" branch --show-current 2>/dev/null)
 # Context window data
 WINDOW_SIZE=$(echo "$input" | jq -r '.context_window.context_window_size // 200000')
 
-# Use pre-calculated percentage from Claude (most accurate)
-PERCENTAGE=$(echo "$input" | jq -r '.context_window.used_percentage // 0')
+TOTAL_TOKENS=$(echo "$input" | jq -r '.context_window.total_input_tokens // 0')
 
-# Calculate tokens from percentage (reverse calculation)
-TOTAL_TOKENS=$((WINDOW_SIZE * PERCENTAGE / 100))
+# used_percentage is relative to the auto-compact window, so compute % of the full window
+PERCENTAGE=$((TOTAL_TOKENS * 100 / WINDOW_SIZE))
+
+# shortcut: the input has no auto-compact window field, update if /context shows another size
+AUTO_COMPACT_LABEL="~400k auto-compact"
 
 # Cap percentage at 100
 if [ $PERCENTAGE -gt 100 ]; then
@@ -65,7 +67,7 @@ GIT_ICON=$''
 
 echo " $DIR_LABEL"
 [ -n "$SESSION_NAME" ] && echo "$SESSION_NAME"
-echo "$MODEL_LABEL | $COST USD | $BAR ${PERCENTAGE}% ${TOKENS_FORMATTED}/${WINDOW_FORMATTED}"
+echo "$MODEL_LABEL | $COST USD | $BAR ${PERCENTAGE}% ${TOKENS_FORMATTED}/${WINDOW_FORMATTED} ($AUTO_COMPACT_LABEL)"
 
 FIVE_PCT=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty | round')
 FIVE_RESET=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty | strflocaltime("%H:%M")')
