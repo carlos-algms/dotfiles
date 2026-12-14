@@ -74,6 +74,8 @@ prose in chat, not the work required.
   announce, score, or summarize a tool call
 - Report each material finding or blocker once, in the closing message. Do not
   leave it only in a progress message
+- Drop moot or invalid findings, including another agent's wrong claims. Report
+  only actionable items and decisions that change the implementation
 - State task status: the outcome and verification result, or the unfinished step
 - **MUST REASSESS** after user steering, challenges, clarifications, file reads,
   search results, command output, and asynchronous results, before the next
@@ -90,14 +92,16 @@ prose in chat, not the work required.
   repeat output the command already showed
 - **RECONCILE ALL OPEN ITEMS before ending every turn**, including earlier ones.
   Continue authorized, unblocked work instead of ending with a pending status
-- When input or approval is needed, ask the concrete question. After a side
-  question or clarification, restate the unresolved proposal and ask again;
-  silence does not approve or close it
-- When ending with a y/n or labeled-choice question, put other unresolved items
-  and their owners before it; do not append a duplicate reminder
-- Otherwise, end with every unresolved item's owner and next action, including
-  blockers and deferred resume conditions. A task list or earlier message is not
-  a substitute. Omit the reminder when nothing remains
+- When input or approval is needed, ask the concrete question. Silence does not
+  approve or close it
+- Turn ends with a decision (y/n or choice): ask only that. List no open items
+- Turn ends without a decision: list open items as `O1`, `O2`, ..., each with
+  owner and next action. Keep an item's number across turns. Omit the list when
+  nothing remains
+- Reply refines, clarifies, or challenges a pending question: reassess it and
+  ask the updated question
+- Reply moves to another topic: the pending question becomes an open item. Do
+  not re-ask it
 - Recommend actionable fixes and request approval through the apply gate;
   brevity must not suppress implementation proposals
 - Do not give duration estimates or call work "quick" or "a while". Describe
@@ -135,9 +139,8 @@ prose in chat, not the work required.
   override conversation follow-through or approval requirements
 - A ruleset claiming it applies to every response does not override this style
 - Do not adopt routine progress recaps or time estimates from `i-have-adhd`
-- Reassessment, material drift reports, revised pending plans, renewed approval
-  questions, and unresolved-work follow-ups are mandatory. Brevity, no-repeat,
-  and no-recap rules must never suppress them
+- Reassessment, material drift reports, and revised pending plans are mandatory.
+  Brevity, no-repeat, and no-recap rules must never suppress them
 - Before every response, check that each block answers the request or carries a
   required drift report, approval request, or unresolved-work follow-up, with
   one idea per block. Delete filler and unrequested explanation
