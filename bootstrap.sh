@@ -74,6 +74,7 @@ install|mac-apps|monitorcontrol|mac|on|cask|monitorcontrol
 install|mac-apps|the-unarchiver|mac|on|cask|the-unarchiver
 install|kanata|kanata|any|on|brew|kanata
 install|kanata|input-access|linux|on|fn|install_kanata_input_access
+install|kanata|karabiner-driver|mac|on|fn|install_karabiner_driver
 install|ai-tools|pi|any|on|fn|install_pi
 install|ai-tools|pi-acp|any|on|pnpm|pi-acp:pi-acp
 install|ai-tools|defuddle|any|on|pnpm|defuddle:defuddle
@@ -88,6 +89,7 @@ link|nvim|nvim|any|on|link|neovim/nvim:~/.config/nvim
 link|herdr|config.toml|any|on|link|herdr/config.toml:~/.config/herdr/config.toml
 link|kanata|kanata.kbd|any|on|link|kanata/kanata.kbd:~/.config/kanata/kanata.kbd
 link|kanata|kanata.service|linux|on|fn|link_kanata_service
+link|kanata|macos-daemon|mac|on|fn|link_kanata_macos_daemon
 link|ai-shared|skills|any|on|link|AI-configs/skills:~/.agents/skills
 link|ai-shared|agents|any|on|link|AI-configs/agents:~/.agents/agents
 link|claude|settings.json|any|on|link|AI-configs/claude/claude-settings.json:~/.claude/settings.json
@@ -123,6 +125,7 @@ link|ocr|rule.json|any|on|link|AI-configs/opencodereview/rule.json:~/.opencodere
 # dependent item: items it needs. Keys are action/group/item
 DEPS='
 install/node/node-lts:install/node/fnm
+install/kanata/karabiner-driver:install/kanata/kanata
 install/zsh/oh-my-zsh:install/zsh/zsh
 install/zsh/login-shell:install/zsh/zsh
 install/ai-tools/pi:install/node/node-lts
@@ -133,6 +136,7 @@ install/ai-tools/agent-browser:install/node/pnpm install/node/node-lts
 link/zsh/custom.zsh:install/zsh/oh-my-zsh
 link/zsh/themes:install/zsh/oh-my-zsh
 link/nvim/nvim:install/productivity/ripgrep
+link/kanata/macos-daemon:install/kanata/karabiner-driver link/kanata/kanata.kbd
 '
 
 C_KEY=()
@@ -742,6 +746,199 @@ install_kitty_desktop() {
     done
 }
 
+kanata_macos_bin() {
+    local prefix bin
+    prefix="$(brew --prefix 2>/dev/null)" || return 1
+    bin="$prefix/opt/kanata/bin/kanata"
+    [ -x "$bin" ] || bin="$prefix/bin/kanata"
+    [ -x "$bin" ] || return 1
+    echo "$bin"
+}
+
+kanata_macos_driver_version() {
+    local bin version major minor
+    bin="$(kanata_macos_bin)" || return 1
+    version="$("$bin" --version 2>/dev/null | awk '{print $2}')"
+    major="${version%%.*}"
+    minor="${version#*.}"
+    minor="${minor%%.*}"
+    case "$major" in '' | *[!0-9]*) return 1 ;; esac
+    case "$minor" in '' | *[!0-9]*) minor=0 ;; esac
+    # Karabiner driver v8.0.0 uses protocol 7; kanata before 1.13.0 needs v6.2.0's protocol 5
+    if [ "$major" -gt 1 ] || { [ "$major" -eq 1 ] && [ "$minor" -ge 13 ]; }; then
+        echo "8.0.0"
+    else
+        echo "6.2.0"
+    fi
+}
+
+install_karabiner_driver() {
+    local version pkg url tmp manager installed daemon_plist
+    version="$(kanata_macos_driver_version)" || {
+        e_error "Could not determine the kanata version"
+        return 1
+    }
+    pkg="Karabiner-DriverKit-VirtualHIDDevice-${version}.pkg"
+    url="https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v${version}/${pkg}"
+    manager="/Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager"
+    daemon_plist="/Library/LaunchDaemons/org.pqrs.Karabiner-VirtualHIDDevice-Daemon.plist"
+    installed="$(pkgutil --pkg-info org.pqrs.Karabiner-DriverKit-VirtualHIDDevice 2>/dev/null | awk '/^version:/ {print $2}')"
+
+    if [ "$installed" != "$version" ]; then
+        tmp="$(mktemp -d)" || return 1
+        if ! curl -fsSL --retry 3 -o "$tmp/$pkg" "$url"; then
+            rm -rf "$tmp"
+            e_error "Failed to download $pkg"
+            return 1
+        fi
+        if ! sudo installer -pkg "$tmp/$pkg" -target /; then
+            rm -rf "$tmp"
+            return 1
+        fi
+        rm -rf "$tmp"
+    fi
+
+    if [ ! -x "$manager" ]; then
+        e_error "Missing $manager"
+        return 1
+    fi
+    sudo "$manager" forceActivate || return 1
+
+    tmp="$(mktemp)" || return 1
+    cat >"$tmp" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.pqrs.Karabiner-VirtualHIDDevice-Daemon</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon</string>
+    </array>
+    <key>UserName</key>
+    <string>root</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/var/log/karabiner-vhid-daemon.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/log/karabiner-vhid-daemon.log</string>
+</dict>
+</plist>
+EOF
+    if ! plutil -lint "$tmp" >/dev/null; then
+        rm -f "$tmp"
+        return 1
+    fi
+    if ! sudo cp "$tmp" "$daemon_plist"; then
+        rm -f "$tmp"
+        return 1
+    fi
+    rm -f "$tmp"
+    sudo chown root:wheel "$daemon_plist" || return 1
+    sudo chmod 644 "$daemon_plist" || return 1
+    sudo launchctl bootout system/org.pqrs.Karabiner-VirtualHIDDevice-Daemon 2>/dev/null || true
+    sudo launchctl bootstrap system "$daemon_plist" || return 1
+
+    e_arrow "Approve org.pqrs.Karabiner-DriverKit-VirtualHIDDevice in System Settings > General > Login Items & Extensions > Driver Extensions"
+}
+
+done_install_karabiner_driver() {
+    local version installed
+    version="$(kanata_macos_driver_version)" || return 1
+    installed="$(pkgutil --pkg-info org.pqrs.Karabiner-DriverKit-VirtualHIDDevice 2>/dev/null | awk '/^version:/ {print $2}')"
+    [ "$installed" = "$version" ] || return 1
+    systemextensionsctl list 2>/dev/null | grep -q 'org.pqrs.Karabiner-DriverKit-VirtualHIDDevice.*activated enabled' || return 1
+    launchctl print system/org.pqrs.Karabiner-VirtualHIDDevice-Daemon >/dev/null 2>&1
+}
+
+kanata_macos_privacy_label() {
+    local version major minor
+    version="$(sw_vers -productVersion 2>/dev/null)"
+    major="${version%%.*}"
+    minor="${version#*.}"
+    minor="${minor%%.*}"
+    case "$major" in '' | *[!0-9]*) major=0 ;; esac
+    case "$minor" in '' | *[!0-9]*) minor=0 ;; esac
+    if [ "$major" -lt 27 ]; then
+        echo "Accessibility"
+    elif [ "$major" -eq 27 ] && [ "$minor" -lt 3 ]; then
+        echo "Device Control and Data Access"
+    else
+        echo "System & App Protection Override"
+    fi
+}
+
+link_kanata_macos_daemon() {
+    local plist="/Library/LaunchDaemons/dev.kanata.kanata.plist"
+    local tmp prefix log bin label
+    prefix="$(brew --prefix)" || return 1
+    tmp="$(mktemp)" || return 1
+    cat >"$tmp" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dev.kanata.kanata</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>$prefix/opt/kanata/bin/kanata</string>
+        <string>--no-wait</string>
+        <string>--cfg</string>
+        <string>$HOME/.config/kanata/kanata.kbd</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>$prefix/bin:$prefix/sbin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>WorkingDirectory</key>
+    <string>$HOME</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/dev/null</string>
+    <key>StandardErrorPath</key>
+    <string>$prefix/var/log/kanata.log</string>
+</dict>
+</plist>
+EOF
+    if ! plutil -lint "$tmp" >/dev/null; then
+        rm -f "$tmp"
+        return 1
+    fi
+    sudo brew services stop kanata >/dev/null 2>&1 || true
+    if ! sudo cp "$tmp" "$plist"; then
+        rm -f "$tmp"
+        return 1
+    fi
+    rm -f "$tmp"
+    sudo chown root:wheel "$plist" || return 1
+    sudo chmod 644 "$plist" || return 1
+    sudo launchctl bootout system/dev.kanata.kanata 2>/dev/null || true
+    log="$prefix/var/log/kanata.log"
+    sudo mkdir -p "$prefix/var/log" || return 1
+    sudo tee "$log" </dev/null >/dev/null || return 1
+    sudo launchctl bootstrap system "$plist" || return 1
+
+    bin="$(kanata_macos_bin)"
+    label="$(kanata_macos_privacy_label)"
+    e_arrow "Grant $bin Input Monitoring and $label permission in System Settings > Privacy & Security"
+    e_arrow "Then restart: sudo launchctl kickstart -k system/dev.kanata.kanata"
+}
+
+done_link_kanata_macos_daemon() {
+    [ -f /Library/LaunchDaemons/dev.kanata.kanata.plist ] &&
+        launchctl print system/dev.kanata.kanata >/dev/null 2>&1 &&
+        ! launchctl print system/sh.brew.kanata >/dev/null 2>&1
+}
+
 install_kanata_input_access() {
     local gid
 
@@ -947,10 +1144,6 @@ run_all() {
             ;;
         esac
     done
-
-    if [ -n "$IS_MAC" ] && [ "${C_PICK[$(index_of install/kanata/kanata)]}" = 1 ]; then
-        e_arrow "kanata on macOS needs root plus the Karabiner DriverKit driver: https://github.com/jtroo/kanata/blob/main/docs/setup-macos.md"
-    fi
 
     # Desktop machines always get the launcher entry, headless ones never
     if [ -n "$IS_LINUX" ] && [ -n "${XDG_CURRENT_DESKTOP:-}" ] && is_done "$(index_of install/terminal/kitty)" &&

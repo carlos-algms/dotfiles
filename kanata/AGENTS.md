@@ -8,8 +8,9 @@ Cross-platform keyboard remapper.
 - `kanata.service` - systemd user unit, symlinked as
   `~/.config/systemd/user/kanata.service`
 - Root `bootstrap.sh` installs kanata (install group `kanata`: the brew package,
-  plus `input` group and `/dev/uinput` access on Linux) and links the config and
-  the service (link group `kanata`)
+  `input` group and `/dev/uinput` access on Linux, Karabiner DriverKit driver on
+  macOS) and links the config and service (link group `kanata`: config, systemd
+  unit on Linux, root LaunchDaemon on macOS)
 
 ## Quirks
 
@@ -39,8 +40,20 @@ Cross-platform keyboard remapper.
   `systemctl --user show` and `id` read NSS and will both look correct while the
   manager still lacks the group. Fix with `loginctl terminate-user $USER` or a
   reboot, not another logout
-- macOS needs root plus the Karabiner DriverKit driver, see
-  https://github.com/jtroo/kanata/blob/main/docs/setup-macos.md. bootstrap only
-  installs and links it
+- macOS driver version must match kanata: driver v6.2.0 (protocol 5) for kanata
+  before 1.13.0, v8.0.0 (protocol 7) from 1.13.0. `bootstrap.sh` picks the
+  version from `kanata --version`. See
+  https://github.com/jtroo/kanata/blob/main/docs/setup-macos.md
+- On macOS 27.3+, the old Accessibility grant moved to **System & App Protection
+  Override** (called Device Control and Data Access on 27.0-27.2). The
+  Accessibility pane only accepts Apple-entitled assistive apps. Grant Input
+  Monitoring and that permission manually; a root LaunchDaemon cannot prompt
+  for TCC permissions
+- Kanata 1.12.0 prints `virtual_hid_keyboard_ready true` to stdout every second
+  and `--quiet` does not stop it. The macOS LaunchDaemon sends stdout to
+  `/dev/null` and keeps stderr in `/opt/homebrew/var/log/kanata.log`
+- On macOS the F-row must be mapped explicitly. Without it brightness, volume,
+  and media keys stop working while kanata grabs the keyboard; see issues #975
+  and #1141
 - `/dev/uinput` needs no setup on Bazzite: udev grants it through the `uaccess`
   tag. The `input` group is the only missing piece

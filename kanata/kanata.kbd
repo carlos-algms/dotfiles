@@ -43,6 +43,21 @@
   o (tap-hold-tap-keys $tap-repress $hold-time o (multi lmet lalt) $tap-keys)
 
   caps lctl
+
+  ;; F-row media keys. macOS handles these through special key codes, so they
+  ;; must be mapped explicitly when kanata grabs the keyboard.
+  f1 brdn
+  f2 brup
+  f3 mctl
+  f4 sls
+  f5 dtn
+  f6 dnd
+  f7 prev
+  f8 pp
+  f9 next
+  f10 mute
+  f11 vold
+  f12 volu
 )
 
 ;; Vim navigation, held from s. A queued jkl press resolves against this layer
