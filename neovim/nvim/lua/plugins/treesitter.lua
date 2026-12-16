@@ -32,6 +32,7 @@ return {
     config = function()
         -- Parser installation (replaces ensure_installed)
         require("nvim-treesitter").install({
+            "bash",
             "css",
             "diff",
             "html",
@@ -47,12 +48,14 @@ return {
             "regex",
             "rust",
             "scss",
+            "ssh_config",
             "styled",
             "tsx",
             "typescript",
             "vim",
             "vimdoc",
             "yaml",
+            "zsh",
         })
 
         -- Treesitter highlighting is NOT automatic in 0.12, enable it globally
