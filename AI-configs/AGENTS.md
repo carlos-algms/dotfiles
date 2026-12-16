@@ -1,8 +1,10 @@
 # AI Configuration
 
 Shared AI assistant configurations. Cross-tool components live at the top,
-CLI-specific config in per-tool subdirs. Setup commands (`ln -s`, installs) live
-in `AI-Config-README.md`; read it only when installing or relinking.
+CLI-specific config in per-tool subdirs. The root `bootstrap.sh` creates the
+links and installs pi, pi-acp, defuddle, ocr and agent-browser. The agent CLIs
+themselves are installed by hand. `AI-Config-README.md` holds the manual
+commands; read it only when installing or relinking by hand.
 
 ## Directory map
 
@@ -26,8 +28,7 @@ in `AI-Config-README.md`; read it only when installing or relinking.
   (colon-separated) in the `env` of `claude-settings.json`. The retired
   `claude-personal-settings.json` stays tracked but is not installed. Check with
   `claude plugin validate <folder>` and `claude plugin test <folder>`
-- `codex/`, `cursor/`, `pi/`, `opencode/`, `crush-ai/`, `opencodereview/` -
-  per-CLI config
+- `codex/`, `cursor/`, `pi/`, `opencode/`, `opencodereview/` - per-CLI config
 - `COMPONENTS-sync.md` - how third-party skills, agents, and hooks are vendored
   into the top-level dirs
 
@@ -121,7 +122,7 @@ Specialized skills stay in the binary: `agent-browser skills list`, then
 
 Pi (`@earendil-works/pi-coding-agent`) layout:
 
-- `~/.pi/agent/APPEND_SYSTEM.md` links to `~/.claude/output-styles/terse.md`; Pi
+- `~/.pi/agent/APPEND_SYSTEM.md` links to `claude/output-styles/terse.md`; Pi
   loads it automatically. A trusted project's `.pi/APPEND_SYSTEM.md` replaces
   it; they are not combined
 - `pi/agent/settings.json` - pi user settings (provider defaults, theme,

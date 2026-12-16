@@ -2,6 +2,11 @@
 
 Setup commands per CLI. Folder layout and rules: see `AGENTS.md`.
 
+The root `bootstrap.sh` creates these links (Link configs) and installs pi,
+pi-acp, defuddle, ocr and agent-browser (Install packages > `ai-tools`). The
+agent CLIs themselves are installed by hand. The commands below are the manual
+equivalent.
+
 ## Cross-tool standard path (install once)
 
 ```bash
@@ -65,14 +70,14 @@ installed anywhere.
 
 ## agy (Antigravity CLI)
 
-Google's Antigravity CLI (`agy`) replaced Gemini CLI. It keeps `~/.gemini/` as
-its config home and reads the same global context file, `~/.gemini/GEMINI.md`.
-Skills come from `~/.agents/skills/` (cross-tool symlink above), no per-CLI link
-needed.
+Google's Antigravity CLI (`agy`) uses `~/.gemini/` as its config home. Its
+global rules file is `~/.gemini/AGENTS.md`; `~/.gemini/GEMINI.md` also loads, so
+link only one of them. Skills come from `~/.agents/skills/` (cross-tool symlink
+above), no per-CLI link needed.
 
 ```bash
 mkdir -p ~/.gemini
-ln -s $(pwd)/AI-configs/base-ai-instructions.md ~/.gemini/GEMINI.md
+ln -s $(pwd)/AI-configs/base-ai-instructions.md ~/.gemini/AGENTS.md
 ```
 
 `agy` writes its own settings under `~/.gemini/antigravity-cli/`; not tracked
@@ -93,13 +98,14 @@ ln -s ../AI-configs/base-ai-instructions.md copilot-instructions.md
 
 <https://opencode.ai/docs/config/>
 
-Skills come from `~/.agents/skills/`. Agents need explicit links.
+Skills come from `~/.agents/skills/`. `~/.config/opencode` links to
+`AI-configs/opencode` as a whole. `AGENTS.md` and `agents` inside it are tracked
+relative links to `../base-ai-instructions.md` and `../agents`, so no other link
+is needed.
 
 ```bash
-mkdir -p ~/.config/opencode
+mkdir -p ~/.config
 ln -s $(pwd)/AI-configs/opencode ~/.config/opencode
-ln -s $(pwd)/AI-configs/base-ai-instructions.md ~/.config/opencode/AGENTS.md
-ln -s $(pwd)/AI-configs/agents   ~/.config/opencode/agents
 ```
 
 ## Codex CLI
@@ -144,7 +150,7 @@ Symlink:
 mkdir -p ~/.pi/agent
 
 ln -s $(pwd)/AI-configs/base-ai-instructions.md ~/.pi/agent/AGENTS.md
-ln -s ~/.claude/output-styles/terse.md ~/.pi/agent/APPEND_SYSTEM.md
+ln -s $(pwd)/AI-configs/claude/output-styles/terse.md ~/.pi/agent/APPEND_SYSTEM.md
 
 ln -s $(pwd)/AI-configs/pi/agent/settings.json  ~/.pi/agent/settings.json
 ln -s $(pwd)/AI-configs/pi/agent/mcp.json       ~/.pi/agent/mcp.json
@@ -210,8 +216,8 @@ chmod 600 ~/.config/pi-web-search-extension/auth.json
 Set `WEB_SEARCH_AUTH_PATH` to use another location.
 
 Claude Pro/Max OAuth is optional and needs the `@gotgenes/pi-anthropic-auth`
-package. Without the package, `/login anthropic` only works with an API key,
-and API-key requests pass through unchanged.
+package. Without the package, `/login anthropic` only works with an API key, and
+API-key requests pass through unchanged.
 
 ## Cursor Agent CLI
 
@@ -244,15 +250,6 @@ machine needs only the links above, not the install:
 
 Verify with `herdr integration status`. Restart running agents afterwards: a
 hook reports the session only when the session starts.
-
-## crush AI cli
-
-<https://github.com/charmbracelet/crush>
-
-```bash
-mkdir -p ~/.config/crush
-ln -s $(pwd)/AI-configs/crush-ai/crush.json ~/.config/crush/crush.json
-```
 
 ## Open Code Review
 

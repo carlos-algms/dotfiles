@@ -13,103 +13,58 @@ that start with a dot.
 
 ## Installation
 
-### Using Git and the bootstrap script
-
-Clone the repository:
+### macOS and Linux
 
 ```bash
 git clone https://github.com/carlos-algms/dotfiles.git
 cd dotfiles
-```
-
-The bootstrapper script will create symbolic links in the home folder replacing
-existing files, so remember to backup.
-
-**Files to backup:**
-
-- `~/.bashrc`
-- `~/.bash_profile`
-- `~/.zshrc`
-
-#### Mac & Linux installation
-
-```bash
 ./bootstrap.sh
 ```
 
-#### Windows installation
+`bootstrap.sh` asks before it changes anything:
+
+1. Without Homebrew, it only offers to install it. On Linux it first shows the
+   build tools command for apt or dnf and asks again. It needs `sudo`. On macOS
+   it then installs git and bash
+2. Main menu: Link configs, Install packages. Pick one or both
+3. Each action lists its groups, then each picked group lists its items. Arrows
+   move, `x` toggles, `ctrl+a` selects all, Enter confirms. Items already linked
+   or installed show as `(done)` and start unselected
+4. When a picked item needs another one, it asks whether to add it
+5. It shows the plan and asks before it runs. At the end it lists what was done,
+   skipped and failed
+
+Menus use [gum](https://github.com/charmbracelet/gum). Without gum in `PATH`,
+the script downloads the release binary to a temp dir, checks its checksum and
+deletes it on exit.
+
+Links point into this repo. An existing file at a link target is moved to
+`<target>-<YYYYmmdd-HHMMSS>` first. Installing oh-my-zsh replaces `~/.zshrc`;
+the old file becomes `~/.zshrc.pre-oh-my-zsh`.
+
+Coming from the old install scripts:
+
+- Linux: remove the old copies that shadow brew's,
+  `rm -f ~/.local/bin/{fzf,rg,yazi,zoxide,fd}; rm -rf ~/.local/share/fnm`
+- Remove the dead links `~/.config/crush/crush.json` and `~/.gemini/GEMINI.md`
+
+Updates are not part of the script. See `AGENTS.md` "Updates", mainly
+`brew upgrade`.
+
+### Windows
 
 ```bat
 bootstrap.bat
 ```
 
-## Installation System
+Run `bootstrap.bat`, then in Git Bash `./shell/install.sh` for the eza theme.
 
-### Main Bootstrap
-
-- **Entry point**: `./bootstrap.sh` - Orchestrates all installation scripts
-- **Architecture**: Iterates through subdirectories running individual
-  `install.sh` scripts
-- **Script conventions**: logging and OS detection, see `AGENTS.md` "File
-  Operations Protocol"
-
-### Module Structure
-
-Each major component has its own `install.sh`:
-
-- `shell/install.sh` - Shell configuration (detects OS and delegates to
-  platform-specific installers)
-- `neovim/install.sh` - Neovim setup (installs via brew/apt, creates symlink
-  from `neovim/nvim` to `~/.config/nvim`)
-- `kitty/install.sh` - Kitty terminal (macOS only, symlinks config files)
-
-### Installation Pattern
-
-- Scripts create symlinks to this repository rather than copying files
-- Existing files are backed up with timestamp suffix before linking
-- Platform-specific installers in `shell/[linux|macos|windows]/install-*.sh`
-- `shell/zsh/install-zsh.sh` installs oh-my-zsh only when `~/.oh-my-zsh` is
-  missing. The oh-my-zsh installer replaces an existing `~/.zshrc` with its own
-  template and saves the old file as `~/.zshrc.pre-oh-my-zsh`, so a fresh
-  machine gets a working file. Symlink your own `~/.zshrc` afterwards if you
-  want
-- `shell/zsh/installers/pnpm-shell-completion.sh` installs the
-  `pnpm-shell-completion` oh-my-zsh plugin. It is a native binary, so it is
-  faster than `pnpm completion zsh`, which starts Node on shell start (~0.55s)
-  and on every Tab (~0.3s). Rerun the script to update it: it compares the
-  installed release tag with the latest GitHub release and reinstalls when they
-  differ
-
-## Key Commands
+## Other commands
 
 ```bash
-# Install/update all configurations
-./bootstrap.sh
-
-# OR Install individual components
-./shell/install.sh
-./neovim/install.sh
-./kitty/install.sh
-
-# bootstrap.sh runs every component and lists the failed installers at the end.
-# Installers are idempotent: rerun the failed ones.
-
-# Linux only: install or update fzf, ripgrep, yazi, fnm, zoxide (+ Node LTS).
-# Reinstalls a tool only when a newer release exists; rerun it to update them.
-# Set GITHUB_TOKEN to avoid GitHub API rate limits.
-./shell/linux/install-or-update-shell-tools.sh
-
 # Sync neovim config via SSH
 # Like a shared host like HostGator, GoDaddy, etc..
 ./neovim/sync-via-ssh.sh
-
-# Herdr (not wired into bootstrap)
-ln -s $(pwd)/herdr/config.toml ~/.config/herdr/config.toml
-
-# Kanata keyboard remapper (not wired into bootstrap, optional)
-# Installs kanata via brew, symlinks the config, adds the user to the input
-# group on Linux, symlinks and enables the systemd user service.
-./kanata/setup.sh
 ```
 
 ---

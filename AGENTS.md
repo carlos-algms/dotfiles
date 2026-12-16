@@ -8,8 +8,10 @@ configuration.
 Supports Linux, macOS, and Windows environments with automated installation
 scripts.
 
-Install architecture: see `README.md` "Installation System". Add new tools by
-creating their own `install.sh` and wiring it into bootstrap.
+Install: `bootstrap.sh` (macOS, Linux). Every link and package is one row of its
+`CATALOG`; add a row to add one. An `fn` row also needs its function, and
+optionally `done_<function>`. Dependencies between items go in `DEPS`. Keep it
+bash 3.2 compatible: a new Mac runs it before brew exists.
 
 Formatter configs: `.editorconfig`, `.prettierrc.json`, `.stylua.toml` at repo
 root.
@@ -35,7 +37,7 @@ before proposing, editing, staging, or committing any path it covers:
   - `~/.claude/`
   - `~/.codex/`, `~/.gemini/`, `~/.cursor/`, `~/.pi/agent/`
   - `~/.config/opencode/`, `~/.agents/skills/` (whole-dir links)
-  - `~/.config/crush/crush.json`, `~/.opencodereview/rule.json`
+  - `~/.opencodereview/rule.json`
 - `AI-configs/google-elephant-goldfish/AGENTS.md` - vendored EGM port (Google's
   elephant-goldfish design-review skills): layout, patch manifest, update
   procedure. Covers `AI-configs/google-elephant-goldfish/`, the skill dirs
@@ -85,10 +87,7 @@ once in the closing message and ask `Promote X to root Tripwires? (y/n)`.
   detection (`00_os.sh`), zsh settings, gpg agent, pnpm setup, generic
   functions.
 - OS-specific overrides in `shell/{linux,macos,windows}/`, mirroring `common/`.
-  Each has its own `install-*.sh`.
-- Linux CLI tools (fzf, rg, yazi, fnm, zoxide) install and update through
-  `shell/linux/install-or-update-shell-tools.sh`. Run it to update them. Linux
-  only; macOS uses brew.
+  Only Windows keeps an installer: `shell/install.sh`.
 - User scripts in `shell/bin/` (added to PATH).
 
 ### Tool Detection Pattern
@@ -98,6 +97,20 @@ Shell scripts check for modern alternatives:
 - `fd` over `find` (faster, respects .gitignore)
 - `rg` over `grep` (faster, better defaults, also respects .gitignore)
 - `nvim` over `vim` over `vi`
+
+## Updates
+
+`bootstrap.sh` installs and links. It never updates. Update commands:
+
+- brew formulae and casks: `brew upgrade`
+- Node LTS: `fnm install --lts`, then `fnm default <new version>`
+- pnpm globals: `pnpm update -g` with every `pnpm` row of the `bootstrap.sh`
+  CATALOG except agent-browser (today: pi-acp, defuddle,
+  @alibaba-group/open-code-review)
+- agent-browser: the procedure in `AI-configs/AGENTS.md` "agent-browser skill",
+  never a plain `pnpm update -g`
+- oh-my-zsh: `omz update`
+- pi: `pi update`
 
 ## Terminal (Kitty)
 
@@ -113,7 +126,7 @@ I use kitty as terminal, no tmux.
 ## Herdr
 
 Terminal workspace manager for AI agents. Config lives in this repo, symlinked
-out. Not wired into `bootstrap.sh`; link command in `README.md`.
+out by `bootstrap.sh` (link group `herdr`).
 
 - `herdr/config.toml` - overrides only; everything else stays on defaults. Full
   schema: `herdr --default-config`.

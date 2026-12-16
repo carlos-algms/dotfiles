@@ -7,7 +7,6 @@ lazy-lock.json
 .DS_Store
 
 ## symlinks pointing to claude folder
-AI-configs/opencode/agents
 AI-configs/opencode/commands
 AI-configs/opencode/skills
 AI-configs/opencode/service.json

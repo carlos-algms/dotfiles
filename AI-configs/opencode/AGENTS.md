@@ -1,1 +1,1 @@
-/Users/carlos.gomes/projects/dotfiles/AI-configs/base-ai-instructions.md
+../base-ai-instructions.md

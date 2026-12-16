@@ -7,8 +7,9 @@ Cross-platform keyboard remapper.
 - `kanata.kbd` - remap config, symlinked as `~/.config/kanata/kanata.kbd`
 - `kanata.service` - systemd user unit, symlinked as
   `~/.config/systemd/user/kanata.service`
-- `setup.sh` - manual installer. Deliberately not named `install.sh`:
-  `bootstrap.sh` globs `*/install.sh`, and this is opt-in
+- Root `bootstrap.sh` installs kanata (install group `kanata`: the brew package,
+  plus `input` group and `/dev/uinput` access on Linux) and links the config and
+  the service (link group `kanata`)
 
 ## Quirks
 
@@ -38,5 +39,8 @@ Cross-platform keyboard remapper.
   `systemctl --user show` and `id` read NSS and will both look correct while the
   manager still lacks the group. Fix with `loginctl terminate-user $USER` or a
   reboot, not another logout
+- macOS needs root plus the Karabiner DriverKit driver, see
+  https://github.com/jtroo/kanata/blob/main/docs/setup-macos.md. bootstrap only
+  installs and links it
 - `/dev/uinput` needs no setup on Bazzite: udev grants it through the `uaccess`
   tag. The `input` group is the only missing piece

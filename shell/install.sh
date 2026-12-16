@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Windows (Git Bash) only. macOS and Linux use ./bootstrap.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*/}"}." && pwd)"
@@ -6,18 +7,12 @@ SCRIPT_DIR="$(cd -- "${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*/}"}." && pwd)"
 source "${SCRIPT_DIR}/common/00_os.sh"
 source "${SCRIPT_DIR}/common/01_logging.sh"
 
-if [[ -n "$IS_WIN" ]]; then
-    "${SCRIPT_DIR}/windows/install-windows.sh"
-elif [[ -n "$IS_MAC" ]]; then
-    "${SCRIPT_DIR}/macos/install-mac.sh"
-    "${SCRIPT_DIR}/zsh/install-zsh.sh"
-elif [[ -n "$IS_LINUX" ]]; then
-    "${SCRIPT_DIR}/linux/install-linux.sh"
-    "${SCRIPT_DIR}/zsh/install-zsh.sh"
-else
-    e_error "No OS identified to install"
+if [[ -z "$IS_WIN" ]]; then
+    e_error "Windows only. On macOS and Linux run ./bootstrap.sh"
     exit 1
 fi
+
+"${SCRIPT_DIR}/windows/install-windows.sh"
 
 e_arrow Setup EZA theme
 mkdir -p "$HOME/.config/eza"

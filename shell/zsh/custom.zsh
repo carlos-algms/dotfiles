@@ -24,6 +24,17 @@ export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
 # dedupe that.
 typeset -U PATH
 
+# A fresh Linux brew install is not on PATH yet. macOS needs it too without a ~/.zprofile entry
+if ! command -v brew &>/dev/null; then
+  for brew_bin in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x "$brew_bin" ]]; then
+      eval "$("$brew_bin" shellenv)"
+      break
+    fi
+  done
+  unset brew_bin
+fi
+
 # Set local bin early so all commands are available
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -82,13 +93,14 @@ export DOTFILES_PATH="${DOTFILES_SHELL_PATH:h}"
 source $DOTFILES_SHELL_PATH/bin/source-dotfiles $DOTFILES_SHELL_PATH
 
 export PNPM_HOME="$XDG_DATA_HOME/pnpm"
+# pnpm 11+ puts global commands in $PNPM_HOME/bin
 case ":$PATH:" in
-*":$PNPM_HOME:"*) ;;
-*) export PATH="$PNPM_HOME:$PATH" ;;
+*":$PNPM_HOME/bin:"*) ;;
+*) export PATH="$PNPM_HOME/bin:$PNPM_HOME:$PATH" ;;
 esac
 
 if command -v fnm &>/dev/null; then
-  eval "$(fnm env --use-on-cd --corepack-enabled --shell zsh)"
+  eval "$(fnm env --use-on-cd --shell zsh)"
   # Disabled: rarely used. brew already ships _fnm on macOS; ~14ms per shell start
   # source <(fnm completions --shell zsh)
 fi
