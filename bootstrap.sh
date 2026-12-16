@@ -31,7 +31,7 @@ fi
 USER_NAME="${USER:-$(id -un)}"
 export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
 # pnpm 11 puts global commands in $PNPM_HOME/bin and refuses global installs without it in PATH
-export PATH="$PNPM_HOME/bin:$PNPM_HOME:$PATH"
+export PATH="$HOME/.local/bin:$PNPM_HOME/bin:$PNPM_HOME:$PATH"
 
 # One row per item: action|group|item|os|default|kind|arg
 # os: any, mac or linux. default: on or off, when its group is picked.
@@ -848,11 +848,19 @@ done_link_web_search_auth() {
     [ -L "${XDG_CONFIG_HOME:-$HOME/.config}/pi-web-search-extension/auth.json" ]
 }
 
+# Runs a command without a controlling terminal, so installers that read /dev/tty take their defaults
+no_tty() {
+    if command -v setsid >/dev/null 2>&1; then
+        setsid -w "$@" </dev/null
+    else # macOS has no setsid
+        perl -MPOSIX -e 'if (my $pid = fork) { waitpid($pid, 0); exit($? >> 8) } POSIX::setsid(); exec @ARGV or exit 127' "$@" </dev/null
+    fi
+}
+
 install_pi() {
     use_node || return 1
-    # Output through cat: the installer asks "Start pi now?" only when stdout is a terminal.
-    # Its install menu still reads /dev/tty
-    sh -c "$(curl -fsSL https://pi.dev/install.sh)" | cat
+    # pi.sh has no --yes flag. Without a terminal it installs with its defaults and asks nothing
+    no_tty sh -c "$(curl -fsSL https://pi.dev/install.sh)"
 }
 
 done_install_pi() {
