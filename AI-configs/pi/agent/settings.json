@@ -1,19 +1,11 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "lastChangelogVersion": "1.10.0",
-  "defaultProvider": "opencode-go",
-  "defaultModel": "deepseek-v4.1-flash",
+  "defaultProvider": "deepseek",
+  "defaultModel": "deepseek-flash",
   "defaultThinkingLevel": "high",
-  "defaultTools": [
-    "+codemode"
-  ],
-  "enabledModels": [
-    "opencode-go/deepseek-v4.1-flash",
-    "deepseek/deepseek-flash",
-    "opencode-go/glm-5.3-flash",
-    "openrouter/z-ai/glm-5.3",
-    "opencode-go/glm-5.3"
-  ],
+  "defaultTools": ["+codemode"],
+  "enabledModels": ["deepseek/deepseek-flash", "openrouter/z-ai/glm-5.3"],
   "modelThinkingLevels": {
     "openai-codex/gpt-6.2-sol": "medium",
     "openai-codex/gpt-6-luna": "xhigh",
@@ -25,9 +17,7 @@
   "packages": [
     {
       "source": "npm:pi-subagents",
-      "skills": [
-        "-skills/council-mode/SKILL.md"
-      ],
+      "skills": ["-skills/council-mode/SKILL.md"],
       "prompts": []
     },
     "npm:@juicesharp/rpiv-todo",
