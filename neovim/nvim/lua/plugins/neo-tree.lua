@@ -17,7 +17,7 @@ return {
 
         -- init = function()
         --     if vim.fn.argc(-1) == 1 then
-        --         local stat = vim.loop.fs_stat(vim.fn.argv(0))
+        --         local stat = vim.uv.fs_stat(vim.fn.argv(0))
         --         if stat and stat.type == "directory" then
         --             require("neo-tree")
         --         end
@@ -30,8 +30,8 @@ return {
             {
                 "<C-S-n>",
                 "<cmd>Neotree filesystem reveal left<CR>",
-                mode = { "n", "v", "x" },
-                desc = "Reveal current file in NeoTree ",
+                mode = { "n", "x" },
+                desc = "Reveal current file in NeoTree",
                 silent = true,
             },
         },
@@ -50,7 +50,6 @@ return {
             enable_diagnostics = false,
             sort_case_insensitive = true,
             default_component_configs = {
-                group_empty_dirs = true,
                 file_size = {
                     enabled = false,
                 },
