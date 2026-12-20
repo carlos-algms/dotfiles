@@ -95,8 +95,8 @@ local M = {
 
             --- Using a single ensureInstalled list as mason-tool-installer supports it
             local ensureInstalled = {
-                "cspell",
                 "lua_ls",
+                "shfmt",
                 "stylua",
                 "tree-sitter-cli",
                 -- "black",
@@ -106,11 +106,11 @@ local M = {
                 -- These need npm to be installed, not to run, most have a binary
                 vim.list_extend(ensureInstalled, {
                     "bashls",
+                    "cspell",
                     "docker_compose_language_service",
                     "dockerls",
                     "jsonls",
                     "prettier",
-                    "shfmt",
                     "yamlls",
                 })
             end
@@ -145,13 +145,11 @@ local M = {
 
             local disabledLspServers = {
                 "ts_ls",
-                "tsserver",
             }
 
             vim.lsp.log.set_level("error")
 
             require("mason-lspconfig").setup({
-                ensure_installed = nil,
                 automatic_enable = {
                     exclude = disabledLspServers,
                 },
@@ -162,7 +160,6 @@ local M = {
                 severity_sort = true,
                 float = {
                     -- UI.
-                    header = nil,
                     border = "rounded",
                     focusable = true,
                 },
