@@ -143,8 +143,6 @@ local M = {
                 ensure_installed = ensureInstalled,
             })
 
-            require("lspconfig.configs").vtsls = require("vtsls").lspconfig
-
             local disabledLspServers = {
                 "ts_ls",
                 "tsserver",
