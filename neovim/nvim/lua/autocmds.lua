@@ -33,7 +33,6 @@ vim.api.nvim_create_autocmd("FileType", {
     group = augroup("close_with_q"),
     pattern = {
         "checkhealth",
-        "copilot.lua",
         "dap-float",
         "fugitiveblame",
         "git",
