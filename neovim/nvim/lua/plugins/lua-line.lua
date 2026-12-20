@@ -4,7 +4,6 @@ local M = {
     "nvim-lualine/lualine.nvim",
     dependencies = {
         "nvim-tree/nvim-web-devicons",
-        opt = true,
     },
     config = function()
         local opts = {
@@ -12,7 +11,7 @@ local M = {
                 -- show only 1 line at the bottom, so it never truncates the content
                 globalstatus = true,
                 icons_enabled = true,
-                theme = "jellybeans",
+                theme = "auto",
                 disabled_filetypes = {
                     statusline = {
                         -- "dapui_scopes",
@@ -40,7 +39,6 @@ local M = {
                         "AgenticInput",
                         "AgenticFiles",
                         "AgenticTodos",
-                        "AgenticFiles",
                         "AgenticCode",
                         "AgenticDiagnostics",
                     },
@@ -205,9 +203,20 @@ local cachedBufferInfo = cache.cacheByKey("buffer_name", function(self)
     }
 end)
 
+vim.api.nvim_create_autocmd({ "ColorScheme", "DirChanged" }, {
+    group = vim.api.nvim_create_augroup("lualine_buffer_name_cache", {
+        clear = true,
+    }),
+    desc = "Reset lualine buffer_name cache",
+    callback = function()
+        cache.reset("buffer_name")
+    end,
+})
+
 local function is_new_file()
     local filename = vim.fn.expand("%")
     return filename ~= ""
+        and filename:match("^%a+://") == nil
         and vim.bo.buftype == ""
         and vim.fn.filereadable(filename) == 0
 end
@@ -240,7 +249,9 @@ function P.buffer_name(self)
         name = name .. " " .. symbols.readonly
     end
 
-    if string.find(name, "diffview://") or string.find(name, "fugitive://") then
+    local rawName = vim.api.nvim_buf_get_name(0)
+
+    if rawName:match("^diffview://") or rawName:match("^fugitive://") then
         name = name .. " " .. symbols.diff
     elseif is_new_file() and not string.find(name, "octo://") then
         name = name .. " " .. symbols.newfile
