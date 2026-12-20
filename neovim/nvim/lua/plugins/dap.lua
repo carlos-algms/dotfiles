@@ -21,28 +21,6 @@ return {
                     },
                     config = function()
                         local dapUi = require("dapui")
-                        local dap = require("dap")
-
-                        dap.listeners.before.attach.dapui_config = function()
-                            -- Leaving disabled as I mostly don't use it
-                            -- dapui.open()
-                            -- Dap Repl resizes to 50% every time anything changes, disabling as it is inconvenient, use <leader>dc to open it
-                            -- dap.repl.open()
-                        end
-
-                        dap.listeners.before.launch.dapui_config = function()
-                            -- dapui.open()
-                            -- dap.repl.open()
-                        end
-
-                        -- I don't want it to auto-close, as I want to check the output
-                        -- dap.listeners.before.event_terminated.dapui_config = function()
-                        --     -- dapui.close()
-                        -- end
-
-                        -- dap.listeners.before.event_exited.dapui_config = function()
-                        --     -- dapui.close()
-                        -- end
 
                         ---@diagnostic disable-next-line: missing-fields
                         dapUi.setup({
@@ -92,6 +70,7 @@ return {
                 "LiadOz/nvim-dap-repl-highlights",
                 config = function()
                     require("nvim-dap-repl-highlights").setup()
+                    require("nvim-treesitter").install({ "dap_repl" })
                 end,
             },
         },
@@ -258,10 +237,10 @@ return {
             {
                 "<leader>da",
                 function()
-                    require("dap").continue({ before = get_args })
+                    require("dap").continue()
                 end,
                 mode = "n",
-                desc = "󰐊 Debugger Run / Continue with args",
+                desc = "󰐊 Debugger Run / Continue",
             },
         },
         config = function()
@@ -307,10 +286,6 @@ return {
                     command = "js-debug-adapter",
                     args = { "${port}" },
                 },
-                skipFiles = {
-                    "<node_internals>/**",
-                    "**/node_modules/**/*",
-                },
             }
 
             dap.adapters["pwa-chrome"] = {
@@ -325,6 +300,7 @@ return {
 
             -- pwa-chrome isn't working fully
             -- https://stackoverflow.com/a/73427518/5930949
+            -- Not installed by ensure_installed: install `chrome-debug-adapter` via :Mason on first use
             dap.adapters["chrome"] = {
                 type = "executable",
                 command = "chrome-debug-adapter",
@@ -437,6 +413,7 @@ return {
                 }
             end
 
+            -- Not installed by ensure_installed: install `php-debug-adapter` via :Mason on first use
             dap.adapters["php"] = {
                 type = "executable",
                 command = "php-debug-adapter",
