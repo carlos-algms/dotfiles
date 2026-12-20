@@ -1,7 +1,7 @@
 return {
     {
         "L3MON4D3/LuaSnip",
-        version = "v2.*", -- Replace <CurrentMajor> by the latest released major (first number of latest release)
+        version = "v2.*", -- pin to latest v2 release
 
         event = "InsertEnter",
 
@@ -20,7 +20,7 @@ return {
                 -- link_roots = false,
                 -- link_children = false,
                 -- Update snippet text in _real time_
-                updateevents = { "TextChanged", "TextChangedI" },
+                update_events = { "TextChanged", "TextChangedI" },
                 enable_autosnippets = true,
                 delete_check_events = { "InsertLeave" },
                 -- Show virtual text hints for node types
@@ -41,15 +41,6 @@ return {
             -- this one is for the friendly-snippets, but I'm not using it.
             -- require("luasnip.loaders.from_vscode").lazy_load()
 
-            -- https://github.com/L3MON4D3/LuaSnip/blob/master/DOC.md#vs-code
-            require("luasnip.loaders.from_vscode").lazy_load({
-                paths = "./lua/snippets",
-            })
-
-            require("luasnip.loaders.from_lua").lazy_load({
-                paths = "./lua/snippets",
-            })
-
             -- js_and_ts.lua snippets shared across JS/TS filetypes
             ls.filetype_extend("typescript", { "js_and_ts" })
             ls.filetype_extend("typescriptreact", { "js_and_ts" })
@@ -58,6 +49,15 @@ return {
 
             -- AgenticNvim buffers use markdown snippets
             ls.filetype_extend("AgenticInput", { "markdown" })
+
+            -- https://github.com/L3MON4D3/LuaSnip/blob/master/DOC.md#vs-code
+            require("luasnip.loaders.from_vscode").lazy_load({
+                paths = "./lua/snippets",
+            })
+
+            require("luasnip.loaders.from_lua").lazy_load({
+                paths = "./lua/snippets",
+            })
         end,
     },
 }
