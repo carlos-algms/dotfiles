@@ -11,7 +11,7 @@ local M = {
                 -- show only 1 line at the bottom, so it never truncates the content
                 globalstatus = true,
                 icons_enabled = true,
-                theme = "auto",
+                theme = "jellybeans",
                 disabled_filetypes = {
                     statusline = {
                         -- "dapui_scopes",
