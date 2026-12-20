@@ -9,11 +9,6 @@ return {
         dependencies = {
             { "L3MON4D3/LuaSnip" },
 
-            {
-                "kristijanhusak/vim-dadbod-completion",
-                ft = { "sql", "mysql", "plsql" },
-            },
-
             { "moyiz/blink-emoji.nvim" },
         },
 
@@ -25,8 +20,7 @@ return {
             -- shows emoji suggestions while picking one.
             local function not_picking_emoji()
                 local col = vim.api.nvim_win_get_cursor(0)[2]
-                local before =
-                    vim.api.nvim_get_current_line():sub(1, col)
+                local before = vim.api.nvim_get_current_line():sub(1, col)
                 return not before:match(":[%w_+-]*$")
             end
 
@@ -40,16 +34,10 @@ return {
                     default = { "lsp", "emoji", "path", "snippets", "buffer" },
 
                     per_filetype = {
-                        sql = { inherit_defaults = true, "dadbod" },
                         lua = { inherit_defaults = true, "lazydev" },
                     },
 
                     providers = {
-                        dadbod = {
-                            name = "Dadbod",
-                            module = "vim_dadbod_completion.blink",
-                        },
-
                         lazydev = {
                             name = "LazyDev",
                             module = "lazydev.integrations.blink",
@@ -114,7 +102,10 @@ return {
                                     end
                                     -- Keep base emoji only; drop gendered
                                     -- `man-`/`woman-` variants.
-                                    if name:match("^:woman%-") or name:match("^:man%-") then
+                                    if
+                                        name:match("^:woman%-")
+                                        or name:match("^:man%-")
+                                    then
                                         return false
                                     end
                                     return true
