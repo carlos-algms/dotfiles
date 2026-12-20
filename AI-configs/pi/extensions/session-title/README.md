@@ -47,8 +47,12 @@ for them.
 
 ## Gates
 
-- `ctx.mode === "tui"` only. Print, JSON, and RPC runs have no pane to render
-  in.
+- `ctx.mode === "tui"` only, on every herdr report and clear too. Print, JSON,
+  and RPC runs have no pane to render in. pi-subagents loads this extension into
+  its child sessions in `print` mode with the parent's `HERDR_*` env inherited:
+  the child sets its own `worker: …` session name and emits `session_shutdown`
+  with `quit`, so an ungated report renames the parent's topic and an ungated
+  clear erases it.
 - Skips when the session already has a name, checked again after the request
   returns so a `/name` issued meanwhile wins.
 - One attempt per session. `pi.appendEntry` records the attempt in the session,
@@ -86,7 +90,8 @@ node --test 'AI-configs/pi/extensions/session-title/*.test.ts'
 a stub `pi` and pins the cost gates: no request outside the TUI, none when
 named, one per session across repeated inputs, none after a failure, none for a
 slash command, none after a reload that carries the attempt marker, the usage
-record, and a manual rename winning the race.
+record, a manual rename winning the race, and no herdr report or clear from a
+`print`-mode child session.
 
 ## Design notes
 

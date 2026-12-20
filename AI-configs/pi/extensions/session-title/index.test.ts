@@ -3,6 +3,8 @@
 // HERDR_ENV is cleared: the extension then skips the socket report entirely.
 
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import net from 'node:net';
 import { test } from 'node:test';
 import type {
   ExtensionAPI,
@@ -238,6 +240,65 @@ test('records no usage when the request fails', async () => {
   await waitFor(() => state.completions === 1, 'the first attempt');
   await new Promise((resolve) => setTimeout(resolve, 30));
   assert.deepEqual(state.usages, []);
+});
+
+async function herdrStub() {
+  const dir = mkdtempSync('/tmp/session-title-');
+  const socketPath = `${dir}/sock`;
+  const requests: Array<{ params?: { tokens?: Record<string, unknown> } }> = [];
+  const server = net.createServer((socket) => {
+    socket.on('data', (chunk) => {
+      for (const line of chunk.toString().split('\n').filter(Boolean)) {
+        requests.push(JSON.parse(line));
+      }
+      socket.write('{"ok":true}\n');
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(socketPath, resolve));
+  process.env.HERDR_ENV = '1';
+  process.env.HERDR_PANE_ID = 'w1:p1';
+  process.env.HERDR_SOCKET_PATH = socketPath;
+
+  return {
+    requests,
+    async close() {
+      delete process.env.HERDR_ENV;
+      delete process.env.HERDR_PANE_ID;
+      delete process.env.HERDR_SOCKET_PATH;
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+test('publishes the topic from the TUI and clears it on quit', async () => {
+  const herdr = await herdrStub();
+  try {
+    const { emit } = setup({ name: 'Topic Name' });
+    emit('session_info_changed', {});
+    await waitFor(() => herdr.requests.length === 1, 'the topic report');
+    assert.deepEqual(herdr.requests[0]?.params?.tokens, { topic: 'Topic Name' });
+
+    emit('session_shutdown', { reason: 'quit' });
+    await waitFor(() => herdr.requests.length === 2, 'the topic clear');
+    assert.deepEqual(herdr.requests[1]?.params?.tokens, { topic: null });
+  } finally {
+    await herdr.close();
+  }
+});
+
+test('a print-mode child session never reports or clears the pane topic', async () => {
+  const herdr = await herdrStub();
+  try {
+    const { emit } = setup({ mode: 'print', name: 'worker: fix auth' });
+    emit('session_info_changed', {});
+    emit('session_shutdown', { reason: 'quit' });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.deepEqual(herdr.requests, []);
+  } finally {
+    await herdr.close();
+  }
 });
 
 test('a name set while the request is in flight wins', async () => {

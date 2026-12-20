@@ -233,14 +233,23 @@ export default function sessionTitle(pi: ExtensionAPI): void {
     void maybeName(ctx).catch(() => {});
   });
   // Covers this extension's own setSessionName and a manual `/name`.
-  pi.on('session_info_changed', () => {
+  // Subagent sessions load this extension too, in `print` mode, with the
+  // parent's HERDR_* env inherited and their own `worker: …` session name, so
+  // only the pane's TUI session may publish its name as the pane topic.
+  pi.on('session_info_changed', (_event, ctx) => {
+    if (ctx.mode !== 'tui') {
+      return;
+    }
+
     void reportCurrentName().catch(() => {});
   });
   // A pane outlives the pi session in it, so drop the topic on quit instead of
   // leaving it for whatever runs there next. Reload and session switches
-  // re-report immediately, so clearing those would race the new value.
-  pi.on('session_shutdown', (event) => {
-    if (event.reason !== 'quit') {
+  // re-report immediately, so clearing those would race the new value. The TUI
+  // gate keeps a subagent child's `quit` shutdown from clearing the parent
+  // pane's topic.
+  pi.on('session_shutdown', (event, ctx) => {
+    if (ctx.mode !== 'tui' || event.reason !== 'quit') {
       return;
     }
 
