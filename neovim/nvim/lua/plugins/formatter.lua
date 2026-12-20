@@ -51,51 +51,97 @@ local oxfmt_config_files = {
     "oxfmt.config.js",
     "oxfmt.config.mjs",
     "oxfmt.config.cjs",
+    "vite.config.ts",
+    "vite.config.js",
 }
 
---- Cache: project root path → "oxfmt" | "prettier"
----@type table<string, string>
-local formatter_cache = {}
+---@param bufnr integer
+---@return boolean
+local function has_prettier_config(bufnr)
+    return vim.fs.root(bufnr, function(name, path)
+        if vim.tbl_contains(prettier_config_files, name) then
+            return true
+        end
+
+        if name == "package.json" then
+            local file = io.open(vim.fs.joinpath(path, name), "r")
+            if not file then
+                return false
+            end
+
+            local ok, data = pcall(vim.json.decode, file:read("*a"))
+            file:close()
+            return ok
+                and data
+                and data.prettier ~= nil
+                and data.prettier ~= vim.NIL
+        end
+
+        return false
+    end) ~= nil
+end
+
+---@param ctx conform.Context
+---@return string[]
+local function prettier_args(ctx)
+    local args = { "--stdin-filepath", "$FILENAME" }
+
+    if has_prettier_config(ctx.buf) then
+        return args
+    end
+
+    vim.list_extend(args, {
+        "--single-quote",
+        "--trailing-comma",
+        "all",
+        "--arrow-parens",
+        "always",
+    })
+
+    local ft = vim.bo[ctx.buf].filetype
+
+    if ft == "markdown" then
+        vim.list_extend(args, { "--prose-wrap", "always" })
+    end
+
+    if ft == "svg" then
+        vim.list_extend(args, { "--parser", "html" })
+    end
+
+    return args
+end
 
 ---@param bufnr integer
 ---@return string
 local function pick_formatter(bufnr)
-    local root = vim.fs.root(bufnr, { ".git", "package.json" })
-        or vim.fn.getcwd()
-
-    if formatter_cache[root] == nil then
-        if vim.fs.root(bufnr, oxfmt_config_files) then
-            formatter_cache[root] = "oxfmt"
-        else
-            formatter_cache[root] = "prettier"
-        end
+    if vim.fs.root(bufnr, oxfmt_config_files) then
+        return "oxfmt"
     end
 
-    return formatter_cache[root]
+    return "prettier"
 end
 
-local function shouldFormat()
+---@param bufnr integer
+---@return boolean
+local function shouldFormat(bufnr)
     -- disabled globally for all file types
     if not vim.g.format_on_save then
         return false
     end
 
     -- check if the file type isn't disabled individually
-    local disabled = vim.g.format_on_save_disabled[vim.bo.filetype] or false
+    local filetype = vim.bo[bufnr].filetype
+    local disabled = vim.g.format_on_save_disabled[filetype] or false
 
     if disabled then
-        print("Format on save disabled for " .. vim.bo.filetype)
+        print("Format on save disabled for " .. filetype)
         return false
     end
 
-    -- local excluded = false
-    local filePath = vim.fn.expand("%:p")
+    local filePath = vim.api.nvim_buf_get_name(bufnr)
 
     for _, pattern in ipairs(vim.g.format_on_save_exclude) do
-        local cmd =
-            string.format('"%s" =~ glob2regpat("%s")', filePath, pattern)
-        local result = vim.api.nvim_eval(cmd)
-        if result > 0 then
+        if filePath:match(vim.fn.glob2regpat(pattern)) then
             vim.notify(
                 "Format on save disabled for pattern: " .. pattern,
                 vim.log.levels.WARN
@@ -125,7 +171,10 @@ return {
 
         --- @type conform.setupOpts
         opts = {
-            notify_no_formatters = true,
+            default_format_opts = {
+                timeout_ms = 1000,
+                lsp_format = "fallback",
+            },
             formatters_by_ft = {
                 lua = {
                     stop_after_first = true,
@@ -149,58 +198,30 @@ return {
                 -- ["goimports-reviser"] = {
                 --     prepend_args = { "-rm-unused", "-set-alias" },
                 -- },
-                oxfmt = {
-                    command = "oxfmt",
-                    args = { "--stdin-filepath", "$FILENAME" },
-                    stdin = true,
-                },
-
                 prettier = {
-                    args = function(self, ctx)
-                        local has_cwd =
-                            vim.fs.root(ctx.buf or 0, prettier_config_files)
-
-                        if has_cwd then
-                            return { "--stdin-filepath", "$FILENAME" }
-                        end
-
-                        local config = {
-                            "--stdin-filepath",
-                            "$FILENAME",
-                            "--single-quote",
-                            "--trailing-comma",
-                            "all",
-                            "--arrow-parens",
-                            "always",
-                        }
-
-                        local ft = vim.bo[ctx.buf].filetype
-
-                        if ft == "markdown" then
-                            vim.list_extend(
-                                config,
-                                { "--prose-wrap", "always" }
+                    args = function(_, ctx)
+                        return prettier_args(ctx)
+                    end,
+                    range_args = function(_, ctx)
+                        local start_offset, end_offset =
+                            require("conform.util").get_offsets_from_range(
+                                ctx.buf,
+                                ctx.range
                             )
-                        end
-
-                        if ft == "svg" then
-                            vim.list_extend(config, { "--parser", "html" })
-                        end
-
-                        return config
+                        return vim.list_extend(prettier_args(ctx), {
+                            "--range-start=" .. start_offset,
+                            "--range-end=" .. end_offset,
+                        })
                     end,
                 },
             },
             -- log_level = vim.log.levels.DEBUG,
             format_on_save = function(bufnr)
-                if not shouldFormat() then
+                if not shouldFormat(bufnr) then
                     return
                 end
 
-                return {
-                    timeout_ms = 1000,
-                    lsp_format = "fallback",
-                }
+                return {}
             end,
         },
 
@@ -246,7 +267,7 @@ return {
                 "FormatCurrentBuffer",
                 function(args)
                     local range = nil
-                    if args.count ~= -1 then
+                    if args.range ~= 0 then
                         local end_line = vim.api.nvim_buf_get_lines(
                             0,
                             args.line2 - 1,
@@ -261,7 +282,6 @@ return {
 
                     conform.format({
                         async = true,
-                        lsp_format = "fallback",
                         range = range,
                     })
                 end,
