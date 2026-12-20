@@ -3,9 +3,9 @@
 Setup commands per CLI. Folder layout and rules: see `AGENTS.md`.
 
 The root `bootstrap.sh` creates these links (Link configs) and installs pi,
-pi-acp, defuddle, ocr and agent-browser (Install packages > `ai-tools`). The
-agent CLIs themselves are installed by hand. The commands below are the manual
-equivalent.
+pi-acp, defuddle, ocr, crit and agent-browser (Install packages > `ai-tools`).
+The agent CLIs themselves are installed by hand. The commands below are the
+manual equivalent.
 
 ## Cross-tool standard path (install once)
 
@@ -36,6 +36,7 @@ The symlink is not enough; install the tool too.
 | `multi-provider-web-search` | `web-search-ai-summary` on `PATH` (see [pi](#pi))                                         |
 | `defuddle`                  | `pnpm install -g defuddle`                                                                |
 | `open-code-review`          | `pnpm add -g @alibaba-group/open-code-review` (see [Open Code Review](#open-code-review)) |
+| `crit` (Pi, Claude)         | `brew install crit` (see [Crit](#crit))                                                   |
 
 ### agent-browser
 
@@ -265,3 +266,31 @@ ln -s $(pwd)/AI-configs/opencodereview/rule.json ~/.opencodereview/rule.json
 Link the file, not the folder: `config.json` sits beside it and holds the API
 key. Set it up with `ocr config provider`, then
 `ocr config set language English` (it defaults to Chinese).
+
+## Crit
+
+<https://crit.md/>
+
+`crit` is a local browser review tool the `crit` skills drive. Homebrew provides
+the binary; each agent's skill files are generated per machine.
+
+```bash
+brew install crit
+```
+
+Claude needs no extra step: `claude-settings.json` declares the `crit@crit`
+plugin (`extraKnownMarketplaces` plus `enabledPlugins`), and Claude Code fetches
+it on session start. Never run `crit install claude-code`: its global path is
+`~/.claude/skills/`, a symlink into this repo, so it would write generated files
+into tracked `AI-configs/skills/`.
+
+Pi must not version the generated skills either. Install them to the untracked
+user skill dir `~/.pi/agent/skills/`, never to `AI-configs/skills/`:
+
+```bash
+cd ~ && crit install pi
+```
+
+Run it from `~`: any other cwd writes project-local `.pi/skills/` instead. It
+creates `~/.pi/agent/skills/crit{,-cli,-story}/SKILL.md`. `bootstrap.sh` runs it
+for you as `ai-tools/crit-pi-skills` when pi is present (or picked).

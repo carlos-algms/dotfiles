@@ -2,8 +2,8 @@
 
 Shared AI assistant configurations. Cross-tool components live at the top,
 CLI-specific config in per-tool subdirs. The root `bootstrap.sh` creates the
-links and installs pi, pi-acp, defuddle, ocr and agent-browser. The agent CLIs
-themselves are installed by hand. `AI-Config-README.md` holds the manual
+links and installs pi, pi-acp, defuddle, ocr, crit and agent-browser. The agent
+CLIs themselves are installed by hand. `AI-Config-README.md` holds the manual
 commands; read it only when installing or relinking by hand.
 
 ## Directory map
@@ -151,6 +151,8 @@ Pi (`@earendil-works/pi-coding-agent`) layout:
   event. `herdr integration install pi` and herdr updates overwrite the file.
   Before running them, `git diff` the file; afterwards re-apply every
   `LOCAL PATCH` hunk
+- `~/.pi/agent/skills/` is not linked into this repo: `crit install pi`
+  generates the crit skills there. Never move them into `AI-configs/skills/`
 - `pi/extensions-disabled/` - extensions kept around but not loaded
 - `pi/tsconfig.json` - shared tsconfig for all extensions. Maps
   `@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`, and `typebox` to

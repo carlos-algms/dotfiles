@@ -79,6 +79,8 @@ install|ai-tools|pi|any|on|fn|install_pi
 install|ai-tools|pi-acp|any|on|pnpm|pi-acp:pi-acp
 install|ai-tools|defuddle|any|on|pnpm|defuddle:defuddle
 install|ai-tools|open-code-review|any|on|pnpm|@alibaba-group/open-code-review:ocr
+install|ai-tools|crit|any|on|brew|crit
+install|ai-tools|crit-pi-skills|any|on|fn|install_crit_pi_skills
 install|ai-tools|agent-browser|any|on|fn|install_agent_browser
 link|zsh|custom.zsh|any|on|link|shell/zsh/custom.zsh:~/.oh-my-zsh/custom/custom.zsh
 link|zsh|themes|any|on|fn|link_zsh_themes
@@ -132,6 +134,7 @@ install/ai-tools/pi:install/node/node-lts
 install/ai-tools/pi-acp:install/node/pnpm install/node/node-lts
 install/ai-tools/defuddle:install/node/pnpm install/node/node-lts
 install/ai-tools/open-code-review:install/node/pnpm install/node/node-lts
+install/ai-tools/crit-pi-skills:install/ai-tools/crit
 install/ai-tools/agent-browser:install/node/pnpm install/node/node-lts
 link/zsh/custom.zsh:install/zsh/oh-my-zsh
 link/zsh/themes:install/zsh/oh-my-zsh
@@ -1073,6 +1076,16 @@ install_agent_browser() {
 
 done_install_agent_browser() {
     command -v agent-browser >/dev/null 2>&1
+}
+
+install_crit_pi_skills() {
+    # Generated crit skills stay out of this repo (see AI-configs/AGENTS.md)
+    command -v pi >/dev/null 2>&1 || [ -x "$HOME/.pi/agent/bin/pi" ] || return 2
+    (cd "$HOME" && crit install pi)
+}
+
+done_install_crit_pi_skills() {
+    [ -f "$HOME/.pi/agent/skills/crit/SKILL.md" ]
 }
 
 # ---------------------------------------------------------------- run
