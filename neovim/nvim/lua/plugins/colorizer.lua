@@ -1,5 +1,5 @@
 return {
-    "norcalli/nvim-colorizer.lua",
+    "catgoose/nvim-colorizer.lua",
     enabled = true,
 
     ft = {
@@ -15,29 +15,30 @@ return {
 
     config = function()
         require("colorizer").setup({
-            "css",
-            "scss",
-            "javascript",
-            "javascriptreact",
-            "typescript",
-            "typescriptreact",
-            "html",
-            "!telescope",
-            "!dashboard",
-            "!NvimTree",
-            "!lazy",
-            "!git",
-
-            lua = {
-                RGB = true,
+            filetypes = {
+                "css",
+                "scss",
+                "javascript",
+                "javascriptreact",
+                "typescript",
+                "typescriptreact",
+                "html",
+                "lua",
+                "!telescope",
+                "!dashboard",
+                "!NvimTree",
+                "!lazy",
+                "!git",
             },
-        }, {
-            mode = "background",
-            names = false,
-            css = true,
-            hsl_fn = true,
-            css_fn = true,
-            rgb_fn = true,
+            options = {
+                parsers = {
+                    css = true,
+                    names = { enable = false },
+                },
+                display = {
+                    mode = "background",
+                },
+            },
         })
     end,
 }
