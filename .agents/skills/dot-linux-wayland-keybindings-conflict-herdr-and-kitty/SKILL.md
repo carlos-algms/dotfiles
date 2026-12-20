@@ -1,12 +1,12 @@
 ---
 name: dot-linux-wayland-keybindings-conflict-herdr-and-kitty
 description: >
-  Free the Super/Command key chords that GNOME on Wayland grabs before kitty
-  and herdr receive them, and remap Caps Lock to an extra Ctrl. Use when a
-  cmd-based shortcut from a macOS-tailored kitty or herdr config does nothing,
-  opens GNOME UI instead, or fails to switch herdr tabs on a Linux GNOME
-  session (Bazzite, Fedora, Ubuntu), or the user wants Caps Lock as Ctrl on
-  Linux. Not for plain kitty or herdr config syntax questions.
+  Free the Super/Command key chords that GNOME on Wayland grabs before kitty and
+  herdr receive them, and remap Caps Lock to an extra Ctrl. Use when a cmd-based
+  shortcut from a macOS-tailored kitty or herdr config does nothing, opens GNOME
+  UI instead, or fails to switch herdr tabs on a Linux GNOME session (Bazzite,
+  Fedora, Ubuntu), or the user wants Caps Lock as Ctrl on Linux. Not for plain
+  kitty or herdr config syntax questions.
 ---
 
 # Free Super chords for kitty and herdr on GNOME Wayland
@@ -21,14 +21,14 @@ description: >
 
 ## Collisions with a macOS-tailored kitty/herdr config
 
-| Chord | GNOME action | Freed for |
-|---|---|---|
-| `<Super>h` | `wm minimize` | herdr prefix |
-| `<Super>s` | `shell toggle-quick-settings` | `cmd+s` |
-| `<Super>n` | `shell focus-active-notification` | `cmd+n` |
-| `<Super>v` | `shell toggle-message-tray` | `cmd+v` paste |
-| `<Super>1..9` | `shell switch-to-application-1..9` | herdr `switch_tab` |
-| `<Ctrl+Super>1..9` | `shell open-new-window-application-1..9` | unset first |
+| Chord              | GNOME action                             | Freed for          |
+| ------------------ | ---------------------------------------- | ------------------ |
+| `<Super>h`         | `wm minimize`                            | herdr prefix       |
+| `<Super>s`         | `shell toggle-quick-settings`            | `cmd+s`            |
+| `<Super>n`         | `shell focus-active-notification`        | `cmd+n`            |
+| `<Super>v`         | `shell toggle-message-tray`              | `cmd+v` paste      |
+| `<Super>1..9`      | `shell switch-to-application-1..9`       | herdr `switch_tab` |
+| `<Ctrl+Super>1..9` | `shell open-new-window-application-1..9` | unset first        |
 
 Schemas: `wm` = `org.gnome.desktop.wm.keybindings`, `shell` =
 `org.gnome.shell.keybindings`.
@@ -49,11 +49,12 @@ Schemas: `wm` = `org.gnome.desktop.wm.keybindings`, `shell` =
 3. After confirming a collision, run the reassignment:
 
    ```bash
-   d=~/.agents/skills/dot-linux-wayland-keybindings-conflict-herdr-and-kitty
+   d=~/projects/dotfiles/.agents/skills/dot-linux-wayland-keybindings-conflict-herdr-and-kitty
    "$d/scripts/reapply.sh"
    ```
 
    Idempotent; gsettings applies live, no logout
+
 4. Test in kitty: `cmd+h` enters herdr prefix mode, `cmd+1..9` switch herdr
    tabs, `cmd+n` opens an OS window, `cmd+s` reaches the app
 
@@ -79,8 +80,8 @@ Schemas: `wm` = `org.gnome.desktop.wm.keybindings`, `shell` =
 
 ## Caps Lock as Ctrl
 
-- Set the XKB option, not a per-app keymap: the compositor remaps the key,
-  every app sees plain Ctrl, and it applies live
+- Set the XKB option, not a per-app keymap: the compositor remaps the key, every
+  app sees plain Ctrl, and it applies live
 - One option covers every configured layout
 - Run, then verify:
 

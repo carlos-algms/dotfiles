@@ -12,6 +12,9 @@ commands; read it only when installing or relinking by hand.
 - `skills/` - cross-tool skills. `~/.agents/skills/` links here once; every CLI
   except Claude auto-discovers it. Claude links `~/.claude/skills/` directly. Do
   not add other per-CLI skill links
+- `.agents/skills/` (repo root) - repo-local skills. Agents auto-discover them
+  only inside this repo. Load one when the user asks for it or it is clearly
+  scoped to this repo; ask the user when the scope is unclear
 - `agents/` - subagent definitions. Linked as `~/.claude/agents`,
   `~/.config/opencode/agents`, and `~/.agents/agents` (cross-tool user-scope
   path). Claude Code frontmatter is read as-is by pi-subagents, but its

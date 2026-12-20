@@ -16,6 +16,9 @@ its task class. Everything it needs is in the skill folder.
 
 - User-scope skill: `AI-configs/skills/<name>/`. `~/.agents/skills` and
   `~/.claude/skills` link here
+- Repo-local skill: `.agents/skills/<name>/` in this repo. Agents auto-discover
+  it only while working in this repo. Use it for skills tied to this repo's
+  configs, tools, or hosts
 - One folder per skill. Never add a per-CLI copy or a single-file symlink
 - Vendored third-party skill: follow `AI-configs/COMPONENTS-sync.md`; never
   hand-edit it
