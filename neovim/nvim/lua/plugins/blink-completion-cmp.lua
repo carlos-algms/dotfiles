@@ -15,13 +15,22 @@ return {
         ---@module 'blink.cmp'
         ---@param maybeOpts blink.cmp.Config
         opts = function(_, maybeOpts)
-            -- True when keyword is `:` followed by emoji-name chars.
-            -- Used by non-emoji providers to bow out, so the menu only
-            -- shows emoji suggestions while picking one.
+            -- True when keyword is `:` followed by emoji-name chars,
+            -- matching blink-emoji's trigger pattern. Used by non-emoji
+            -- providers to bow out, so the menu only shows emoji
+            -- suggestions while picking one.
             local function not_picking_emoji()
+                if vim.fn.getcmdtype() ~= "" then
+                    return true
+                end
+
                 local col = vim.api.nvim_win_get_cursor(0)[2]
                 local before = vim.api.nvim_get_current_line():sub(1, col)
-                return not before:match(":[%w_+-]*$")
+
+                return not (
+                    before:match("^:[%w_+%-]*:?$")
+                    or before:match("[%s\"'`]:[%w_+%-]*:?$")
+                )
             end
 
             ---@type blink.cmp.Config
@@ -131,7 +140,19 @@ return {
 
                 cmdline = {
                     keymap = { preset = "inherit" },
-                    completion = { menu = { auto_show = true } },
+                    completion = {
+                        menu = {
+                            auto_show = function()
+                                return vim.fn.getcmdtype() == ":"
+                            end,
+                        },
+                        list = {
+                            selection = {
+                                preselect = false,
+                                auto_insert = false,
+                            },
+                        },
+                    },
 
                     -- Only `cmdline` source for `:` commands (no buffer/path
                     -- noise); keep buffer for `/` `?` search.
@@ -164,15 +185,19 @@ return {
                         show_on_backspace_in_keyword = true,
                     },
 
-                    ghost_text = { enabled = false }, -- to not confuse with copilot ghost text
+                    ghost_text = { enabled = false },
 
                     list = {
                         selection = { preselect = true, auto_insert = false },
                     },
 
-                    menu = { border = "rounded" },
+                    menu = {
+                        border = "rounded",
+                        draw = { treesitter = { "lsp" } },
+                    },
                     documentation = {
                         auto_show = true,
+                        auto_show_delay_ms = 200,
                         window = { border = "rounded" },
                     },
                 },
