@@ -35,6 +35,7 @@ function setup(options: {
   name?: string;
   reply?: Reply;
   entries?: unknown[];
+  cwd?: string;
 }) {
   const handlers = new Map<string, Handler[]>();
   const state = {
@@ -71,6 +72,7 @@ function setup(options: {
     sessionManager: {
       getEntries: () => options.entries ?? [],
       getSessionId: () => 'stub-session',
+      getCwd: () => options.cwd ?? '/home/carlos/projects/dotfiles',
     },
     modelRegistry: {
       streamSimple: (
@@ -271,13 +273,29 @@ async function herdrStub() {
   };
 }
 
+test('publishes the pi default folder title until a name exists', async () => {
+  const herdr = await herdrStub();
+  try {
+    const { emit } = setup({ cwd: '/home/carlos/projects/agentic.nvim' });
+    emit('session_start', { reason: 'startup' });
+    await waitFor(() => herdr.requests.length === 1, 'the default topic');
+    assert.deepEqual(herdr.requests[0]?.params?.tokens, {
+      topic: 'π - agentic.nvim',
+    });
+  } finally {
+    await herdr.close();
+  }
+});
+
 test('publishes the topic from the TUI and clears it on quit', async () => {
   const herdr = await herdrStub();
   try {
     const { emit } = setup({ name: 'Topic Name' });
     emit('session_info_changed', {});
     await waitFor(() => herdr.requests.length === 1, 'the topic report');
-    assert.deepEqual(herdr.requests[0]?.params?.tokens, { topic: 'Topic Name' });
+    assert.deepEqual(herdr.requests[0]?.params?.tokens, {
+      topic: 'Topic Name',
+    });
 
     emit('session_shutdown', { reason: 'quit' });
     await waitFor(() => herdr.requests.length === 2, 'the topic clear');

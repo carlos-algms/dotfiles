@@ -23,6 +23,9 @@ bare folder name.
 - Posts the same title to herdr as the pane's `topic` token over
   `HERDR_SOCKET_PATH` (`pane.report_metadata`), and again whenever the name
   changes, including a manual `/name`.
+- Reports pi's default terminal title (`π - <folder>`) as the topic before any
+  session name exists, and again after `/name` clears the name, so a fresh
+  session's topic row is never blank.
 
 ## herdr config
 
@@ -104,6 +107,10 @@ record, a manual rename winning the race, and no herdr report or clear from a
 - A failed report is retried once (500 ms, then 1500 ms, as the managed
   `herdr-agent-state.ts` does) and `reported` advances only on a reply, so one
   lost socket write does not blank the row for the session.
+- A fresh session has no session name (`pi.getSessionName()` is undefined), so
+  `fallbackTopic` mirrors pi's hard-coded terminal title `π - <folder>`
+  (`interactive-mode.js` `updateTerminalTitle`). It repeats the workspace folder
+  shown in row 1 by design, matching what pi itself displays.
 - `herdrTarget`/`sendOnce` duplicate the socket gate in `herdr-agent-state.ts`.
   That file is reinstalled by `herdr integration install pi`, so the copy stays;
   a herdr protocol change has to be applied here too.

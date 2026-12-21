@@ -4,6 +4,7 @@
 // RPC callers, and subagents never pay for a title.
 
 import net from 'node:net';
+import path from 'node:path';
 import type {
   ExtensionAPI,
   ExtensionContext,
@@ -163,8 +164,24 @@ export default function sessionTitle(pi: ExtensionAPI): void {
   // Last value herdr acknowledged; undefined means nothing was delivered yet.
   let reported: string | null | undefined;
 
-  async function reportCurrentName(): Promise<void> {
-    const name = pi.getSessionName() ?? null;
+  // Pi's free session has no name, so its terminal title is the hard-coded
+  // fallback `<app> - <cwd basename>` (`π - <folder>`). Report that exact title
+  // so a fresh session fills the topic row with what pi itself shows.
+  function fallbackTopic(ctx: ExtensionContext): string | undefined {
+    try {
+      const cwd = ctx.sessionManager.getCwd?.();
+      if (!cwd) {
+        return undefined;
+      }
+      const folder = path.basename(cwd);
+      return folder ? `π - ${folder}` : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async function reportCurrentName(ctx: ExtensionContext): Promise<void> {
+    const name = pi.getSessionName() ?? fallbackTopic(ctx) ?? null;
     if (name === reported) {
       return;
     }
@@ -183,7 +200,7 @@ export default function sessionTitle(pi: ExtensionAPI): void {
       return;
     }
 
-    await reportCurrentName();
+    await reportCurrentName(ctx);
     if (attempted || pi.getSessionName()) {
       return;
     }
@@ -241,7 +258,7 @@ export default function sessionTitle(pi: ExtensionAPI): void {
       return;
     }
 
-    void reportCurrentName().catch(() => {});
+    void reportCurrentName(ctx).catch(() => {});
   });
   // A pane outlives the pi session in it, so drop the topic on quit instead of
   // leaving it for whatever runs there next. Reload and session switches
