@@ -14,6 +14,8 @@ setKeymap(
     { desc = "Show Inspect Tree" }
 )
 
+setKeymap("n", "<leader>u", "<cmd>Undotree<CR>", { desc = "Toggle undotree" })
+
 setKeymap(
     { "n" },
     "<leader>vr",

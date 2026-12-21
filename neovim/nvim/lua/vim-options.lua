@@ -35,6 +35,13 @@ opt.swapfile = false
 opt.backup = false
 opt.backupdir = vim.fn.stdpath("state") .. "/backup"
 
+-- persist undo history across sessions
+opt.undofile = true
+opt.undodir = vim.fn.stdpath("cache") .. "/undodir"
+
+-- load built-in undotree viewer
+vim.cmd.packadd("nvim.undotree")
+
 opt.hlsearch = true
 opt.incsearch = true
 opt.ignorecase = true
