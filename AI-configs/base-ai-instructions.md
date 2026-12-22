@@ -154,8 +154,11 @@ scope. Do small, undoable steps within the request without asking.
     `make -C <cwd>`, `pnpm -C <cwd>`
 - Use `cd <path>` or `-C <path>` only when the target differs from the cwd:
   nested workspace (pnpm/npm sub-package, nested Makefile) or a worktree
-- Code-mode tool available (`codemode`, `REPL`): always use it for multi-command
-  work instead of bash chains. One call runs async JavaScript:
+- Code-mode tool available (`codemode`, `REPL`): use it to batch independent
+  tool calls or filter/summarize output in JavaScript, not for single tool
+  calls. Never build a `cat` file write or `EOF` heredoc for Python/bash inside
+  codemode; call `bash` directly for that. One codemode call runs an async
+  JavaScript script:
   - Run parallel batches with `Promise.allSettled`, never `Promise.all`: one
     rejection aborts `Promise.all`.
   - Emit filtered values with `text()` or `log()`, never raw output. Prefix each
