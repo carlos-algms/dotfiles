@@ -173,6 +173,28 @@ scope. Do small, undoable steps within the request without asking.
 - Expected output over ~50 lines (installs, builds, long test runs): redirect it
   to a temp log and read only the failing part. It saves tokens
 
+<async-task-rules>
+
+### Async and background tasks
+
+- Keep the chat available. Run every task that takes more than an instant in the
+  background: shell commands, builds, tests, installs, subagents, servers (dev
+  servers, watchers), crit reviews, and other long-running work
+- Foreground tool calls are only for instantaneous tasks: reading and editing
+  files, quick lookups, short commands that return at once
+- Use the tool's background or async mode (`bash_async_run`, async subagents, or
+  the equivalent when available). Never block on a long foreground call. While a
+  background job runs, do other work or end the turn. Do not sleep, poll, or run
+  another command to wait for it
+- Every async tool always sends a new message when it finishes, and that message
+  wakes you. Never treat that message as unexpected or repeat its result
+  yourself
+- Collect the completion messages of all running background jobs before you
+  report results or make more changes
+- Report each outcome or blocker once, in the closing message
+
+</async-task-rules>
+
 </running-commands-rules>
 
 <search-rules>
