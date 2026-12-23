@@ -250,6 +250,9 @@ height = "80%"
 command = 'PATH="$HOME/.local/bin:$PATH" exec yazi "${HERDR_ACTIVE_PANE_CWD:-$PWD}"'
 
 [ui]
+# Tab names are not used as identifiers, so skip the name prompt:
+# `cmd+t` creates a tab immediately, as fast as a split.
+prompt_new_tab_name = false
 agent_panel_sort = "spaces"
 show_agent_labels_on_pane_borders = true
 
