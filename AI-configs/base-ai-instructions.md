@@ -143,6 +143,29 @@ scope. Do small, undoable steps within the request without asking.
 
 </file-operations-rules>
 
+<codemode-rules>
+
+## Codemode
+
+- Use codemode as the default executor when available, instead of multiple
+  direct tool calls (including parallel reads). Use it for any turn needing 2+
+  tool calls, or 1 call whose output is large or unknown, needs JavaScript
+  post-processing (parsing, combining, looping, slicing), or feeds a later call.
+  Goal: fewer turns, tokens, and time. Wrapping one simple shell call is
+  acceptable when in doubt; not using codemode at all is worse.
+- Read files whole instead of ranged pieces. Ranged reads, guessed slices, or a
+  fixed character cap (`slice(0, 3000)`) force follow-up turns and cost more
+  tokens. Emit the whole file, or extract the needed structure; if output
+  exceeds the ~10k cap, set `// @options: {"max_output_tokens": 20000}` rather
+  than cutting it.
+- Inside a script, run independent calls in parallel with `Promise.allSettled`.
+- Emit results with `text()`, not `return`; emitted items keep order. With
+  several items, prefix each with a name label.
+- Use the `edit` tool for file changes so the diff stays visible; never write
+  files with `bash`, `cat`, or heredocs inside codemode.
+
+</codemode-rules>
+
 <running-commands-rules>
 
 ## Running commands
@@ -154,20 +177,6 @@ scope. Do small, undoable steps within the request without asking.
     `make -C <cwd>`, `pnpm -C <cwd>`
 - Use `cd <path>` or `-C <path>` only when the target differs from the cwd:
   nested workspace (pnpm/npm sub-package, nested Makefile) or a worktree
-- Code-mode tool available (`codemode`, `REPL`): use it to batch independent
-  tool calls or filter/summarize output in JavaScript, not for single tool
-  calls. Never build a `cat` file write or `EOF` heredoc for Python/bash inside
-  codemode; call `bash` directly for that. One codemode call runs an async
-  JavaScript script:
-  - Run parallel batches with `Promise.allSettled`, never `Promise.all`: one
-    rejection aborts `Promise.all`.
-  - Emit filtered values with `text()` or `log()`, never raw output. Prefix each
-    item with a name label; output carries no labels of its own
-  - Prefer emitting over `return`: emitted items are labeled and keep call
-    order. A `return` value prints as one unlabeled block; never return what you
-    already emitted
-  - Emit only the first line of an expected rejection. When you debug a failure,
-    emit its full message and stack
 - No code-mode tool: group known sequential shell commands in one bash call
   chain
 - Group only real shell commands. Never use bash, Python, or Ruby scripts to
