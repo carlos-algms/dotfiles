@@ -15,8 +15,8 @@ set -euo pipefail
 # Output: "<provider> <id>" with aligned columns, sorted.
 # ==============================================================================
 
-readonly URL_ZEN="https://opencode.ai/zen/v1/models"
-readonly URL_GO="https://opencode.ai/zen/go/v1/models"
+readonly URL_ZEN="https://opencode.ai/inference/v1/models"
+readonly URL_GO="https://opencode.ai/inference/go/v1/models"
 readonly URL_OPENROUTER="https://openrouter.ai/api/v1/models"
 readonly URL_NOUS="https://inference-api.nousresearch.com/v1/models"
 

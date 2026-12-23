@@ -98,7 +98,7 @@ llm-models -a openrouter    # every OpenRouter id, priced or not
 llm-models -f 'glm-5' nous  # free GLM ids on Nous only
 ```
 
-Providers: `zen`, `openrouter`, `nous`. Output is `<provider> <id>`.
+Providers: `zen`, `go`, `openrouter`, `nous`. Output is `<provider> <id>`.
 
 ## Finding pricing
 
