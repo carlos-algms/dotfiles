@@ -179,6 +179,8 @@ scope. Do small, undoable steps within the request without asking.
   nested workspace (pnpm/npm sub-package, nested Makefile) or a worktree
 - No code-mode tool: group known sequential shell commands in one bash call
   chain
+- Prefer simple shell tools: `rg`, `head`/`tail`, `sort`, `cut` over `sed`,
+  `awk`, or long pipelines. Simpler commands cost fewer tokens and less time
 - Group only real shell commands. Never use bash, Python, or Ruby scripts to
   edit files; use the edit tool, even for many files. Its in-chat diff is the
   reason
